@@ -693,9 +693,8 @@ public abstract class ModulesManager implements IModulesManager {
                     keys.put(modulesKey, modulesKey);
                 } else {
                     //we have a conflict, so, let's resolve which one to keep (the old one or this one)
-                    if (PythonPathHelper.isValidSourceFile(f.getName(), dottedValidSourceFiles)) {
-                        //source files have priority over other modules (dlls) -- if both are source, there is no real way to resolve
-                        //this priority, so, let's just add it over.
+                    ModulesKey existing = keys.get(modulesKey);
+                    if (shouldReplaceExistingModuleKey(existing, f, dottedValidSourceFiles)) {
                         keys.put(modulesKey, modulesKey);
                     }
                 }
@@ -714,6 +713,28 @@ public abstract class ModulesManager implements IModulesManager {
                 keys.put(modulesKeyForFolder, modulesKeyForFolder);
             }
         }
+    }
+
+    /**
+     * When the same module name is found in more than one file, keep a regular source file
+     * over a {@code .pyi} stub. Stub files are consulted later through {@code getPyiStubModule}.
+     * HashMap iteration order of found files depends on path hashCodes, so without this
+     * preference a worktree can load the stub instead of the implementation.
+     */
+    private static boolean shouldReplaceExistingModuleKey(ModulesKey existing, File candidate,
+            String[] dottedValidSourceFiles) {
+        String candidateName = candidate.getName();
+        boolean candidateIsPyi = candidateName.endsWith(".pyi");
+        boolean existingIsPyi = existing != null && existing.file != null
+                && existing.file.getName().endsWith(".pyi");
+        if (candidateIsPyi && !existingIsPyi) {
+            return false;
+        }
+        if (!candidateIsPyi && existingIsPyi) {
+            return PythonPathHelper.isValidSourceFile(candidateName, dottedValidSourceFiles)
+                    || candidateName.endsWith(".py");
+        }
+        return PythonPathHelper.isValidSourceFile(candidateName, dottedValidSourceFiles);
     }
 
     public static void buildKeysForZipContents(PyPublicTreeMap<ModulesKey, ModulesKey> keys, ZipContents zipContents) {

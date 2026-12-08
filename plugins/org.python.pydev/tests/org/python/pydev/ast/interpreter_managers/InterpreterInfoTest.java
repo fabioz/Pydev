@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
+import org.python.pydev.ast.runners.SimpleRunner;
 import org.python.pydev.core.CorePlugin;
 import org.python.pydev.core.TestDependent;
 import org.python.pydev.shared_core.io.FileUtils;
@@ -219,6 +220,15 @@ public class InterpreterInfoTest extends TestCase {
         assertEquals(new HashSet<String>(Arrays.asList(envA)), new HashSet<String>(Arrays.asList(envB)));
     }
 
+    /**
+     * {@link InterpreterInfo#updateEnv} prepends the interpreter directory to PATH
+     * (so tools such as pyright use the selected executable).
+     */
+    private String pathWithInterpreterDir(String executable, String path) {
+        String exeParent = new File(FileUtils.getFileAbsolutePath(executable)).getParent();
+        return exeParent + SimpleRunner.getPythonPathSeparator() + path;
+    }
+
     public void testInfo3() throws Exception {
         InterpreterInfo info = new InterpreterInfo("2.5", "c:\\bin\\python.exe", new ArrayList<String>());
 
@@ -244,42 +254,48 @@ public class InterpreterInfoTest extends TestCase {
     }
 
     public void testInfo4() throws Exception {
-        InterpreterInfo info = new InterpreterInfo("2.5", "c:\\bin\\python.exe", new ArrayList<String>());
+        String executable = "c:\\bin\\python.exe";
+        InterpreterInfo info = new InterpreterInfo("2.5", executable, new ArrayList<String>());
         String[] original1 = new String[] { "LIBPATH=k:\\foo", "PATH=c:\\bin;d:\\bin" };
         info.setEnvVariables(original1);
 
-        compareEnvironments(info.updateEnv(null), original1);
+        String[] expected1 = new String[] { "LIBPATH=k:\\foo",
+                "PATH=" + pathWithInterpreterDir(executable, "c:\\bin;d:\\bin") };
+        compareEnvironments(info.updateEnv(null), expected1);
 
-        compareEnvironments(info.updateEnv(new String[0]), original1);
+        compareEnvironments(info.updateEnv(new String[0]), expected1);
 
         String[] original2 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin2" };
-        String[] expected2 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin" };
+        String[] expected2 = new String[] { "LIBPATH=k:\\foo", "boo=boo",
+                "PATH=" + pathWithInterpreterDir(executable, "c:\\bin;d:\\bin") };
         compareEnvironments(info.updateEnv(original2), expected2);
         check(info);
     }
 
     public void testVariableExpansion() throws Exception {
-        InterpreterInfo info = new InterpreterInfo("2.5", "c:\\bin\\python.exe", new ArrayList<String>());
+        String executable = "c:\\bin\\python.exe";
+        InterpreterInfo info = new InterpreterInfo("2.5", executable, new ArrayList<String>());
         MockStringVariableManager manager = new MockStringVariableManager();
         manager.addMockVariable("var1", "value1");
         info.stringVariableManagerForTests = manager;
         String[] variableInInfo = new String[] { "LIBPATH=k:\\foo", "PATH=c:\\bin;d:\\bin", "ENV1=${var1}" };
         info.setEnvVariables(variableInInfo);
 
+        String expectedPath = pathWithInterpreterDir(executable, "c:\\bin;d:\\bin");
         // echeck expected output when no environment is being added to
-        String[] expected1 = new String[] { "LIBPATH=k:\\foo", "PATH=c:\\bin;d:\\bin", "ENV1=value1" };
+        String[] expected1 = new String[] { "LIBPATH=k:\\foo", "PATH=" + expectedPath, "ENV1=value1" };
         compareEnvironments(info.updateEnv(null), expected1);
         compareEnvironments(info.updateEnv(new String[0]), expected1);
 
         // check expected output when there is an input environment
         String[] inputEnv = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin2",
                 "ENV1=some_other_value" };
-        String[] expected2 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin", "ENV1=value1" };
+        String[] expected2 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=" + expectedPath, "ENV1=value1" };
         compareEnvironments(info.updateEnv(inputEnv), expected2);
 
         // make sure that variables in the input (system) environment are not expanded
         String[] original3 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin2", "ENV2=${var1}" };
-        String[] expected3 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=c:\\bin;d:\\bin", "ENV2=${var1}",
+        String[] expected3 = new String[] { "LIBPATH=k:\\foo", "boo=boo", "PATH=" + expectedPath, "ENV2=${var1}",
                 "ENV1=value1" };
         compareEnvironments(info.updateEnv(original3), expected3);
     }

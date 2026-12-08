@@ -66,22 +66,29 @@ def main():
 
                 if plugin_dir.name == 'org.python.pydev.refactoring':
                     # We need some additional fixes for it.
+                    # Idempotent: Beolis may reset the worktree between bootstrap and
+                    # build/test, then re-run this script via the Maven launcher.
                     manifest = plugin_dir / 'META-INF' / 'MANIFEST.MF'
                     txt = manifest.read_text('utf-8')
-                    assert txt.count('Bundle-ClassPath: refactoring.jar') == 1
-                    assert 'tests/lib/xstream-1.4.20.jar' not in txt
-                    txt = txt.replace('Bundle-ClassPath: refactoring.jar', '''Bundle-ClassPath: refactoring.jar,
+                    if 'tests/lib/xstream-1.4.20.jar' not in txt:
+                        assert txt.count('Bundle-ClassPath: refactoring.jar') == 1
+                        txt = txt.replace('Bundle-ClassPath: refactoring.jar', '''Bundle-ClassPath: refactoring.jar,
  tests/lib/xpp3-1.1.3.4.O.jar,
  tests/lib/xstream-1.4.20.jar,
  contrib/ch/hsr/ukistler/astgraph/jgraph-5.8.3.1.jar''')
-                    manifest.write_text(txt, 'utf-8')
-                    print('Writing', manifest)
+                        manifest.write_text(txt, 'utf-8')
+                        print('Writing', manifest)
+                    else:
+                        print('Already configured', manifest)
 
                     txt = classpath.read_text('utf-8')
-                    assert txt.count('<classpathentry kind="lib"') == 3
-                    txt = txt.replace('<classpathentry kind="lib"', '<classpathentry exported="true" kind="lib"')
-                    classpath.write_text(txt, 'utf-8')
-                    print('Writing', classpath)
+                    if 'exported="true" kind="lib"' not in txt:
+                        assert txt.count('<classpathentry kind="lib"') == 3
+                        txt = txt.replace('<classpathentry kind="lib"', '<classpathentry exported="true" kind="lib"')
+                        classpath.write_text(txt, 'utf-8')
+                        print('Writing', classpath)
+                    else:
+                        print('Already configured', classpath)
 
                     properties['jars.extra.classpath'] = 'contrib/ch/hsr/ukistler/astgraph/jgraph-5.8.3.1.jar,tests/lib/xpp3-1.1.3.4.O.jar,tests/lib/xstream-1.4.20.jar'
 
