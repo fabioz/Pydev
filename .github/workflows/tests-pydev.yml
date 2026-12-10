@@ -4,7 +4,8 @@ on: [push, pull_request]
       
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which has no CPython 3.9 builds in actions/python-versions.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v2
