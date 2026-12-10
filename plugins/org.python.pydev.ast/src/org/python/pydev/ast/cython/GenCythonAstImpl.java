@@ -1313,9 +1313,20 @@ public class GenCythonAstImpl {
                             JsonValue appendValue = asObject.get("append");
                             if (appendValue != null && appendValue.isObject()) {
                                 JsonObject appendAsObject = appendValue.asObject();
+                                // Cython < 3.3: key_expr / value_expr on DictComprehensionAppend.
+                                // Cython >= 3.3: nested dict_item { key, value }.
+                                JsonValue keyExpr = appendAsObject.get("key_expr");
+                                JsonValue valueExpr = appendAsObject.get("value_expr");
+                                JsonValue dictItem = appendAsObject.get("dict_item");
+                                if ((keyExpr == null || valueExpr == null) && dictItem != null
+                                        && dictItem.isObject()) {
+                                    JsonObject dictItemObj = dictItem.asObject();
+                                    keyExpr = dictItemObj.get("key");
+                                    valueExpr = dictItemObj.get("value");
+                                }
                                 node = new DictComp(
-                                        asExpr(createNode(appendAsObject.get("key_expr"))),
-                                        asExpr(createNode(appendAsObject.get("value_expr"))),
+                                        asExpr(createNode(keyExpr)),
+                                        asExpr(createNode(valueExpr)),
                                         new comprehensionType[] { generator });
                             } else {
                                 node = new DictComp(null, null, new comprehensionType[] { generator });
