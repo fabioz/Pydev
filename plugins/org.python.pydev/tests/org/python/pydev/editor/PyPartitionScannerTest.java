@@ -185,6 +185,36 @@ public class PyPartitionScannerTest extends TestCase {
 
     }
 
+    public void testTStringPartitioning() throws Exception {
+        String txt = "t'test' tr'test' rt\"test\" t'''multi'''";
+        IDocument document = new Document(txt);
+        PyPartitioner partitioner = PyPartitionScanner.createPyPartitioner();
+        String scan = TestUtils.scan(partitioner.getScanner(), document);
+        assertEquals(TestUtils.listToExpected(
+                "__python_singleline_fstring1:0:7",
+                "null:7:1",
+                "__python_singleline_fstring1:8:8",
+                "null:16:1",
+                "__python_singleline_fstring2:17:8",
+                "null:25:1",
+                "__python_multiline_fstring1:26:12"), scan);
+    }
+
+    public void testTStringPartitioningUppercase() throws Exception {
+        String txt = "T'test' TR'test' RT\"test\" T'''multi'''";
+        IDocument document = new Document(txt);
+        PyPartitioner partitioner = PyPartitionScanner.createPyPartitioner();
+        String scan = TestUtils.scan(partitioner.getScanner(), document);
+        assertEquals(TestUtils.listToExpected(
+                "__python_singleline_fstring1:0:7",
+                "null:7:1",
+                "__python_singleline_fstring1:8:8",
+                "null:16:1",
+                "__python_singleline_fstring2:17:8",
+                "null:25:1",
+                "__python_multiline_fstring1:26:12"), scan);
+    }
+
     private void checkPartitions(IDocument document, String... expected) throws Exception {
         String found = TestUtils.getContentTypesAsStr(document);
         assertEquals(TestUtils.listToExpected(expected), found);

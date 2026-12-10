@@ -139,8 +139,9 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
             case JJTUNICODE:
             case JJTBINARY:
             case JJTFSTRING:
+            case JJTTSTRING:
                 //the actual number will be set during the parsing (token image) -- see Num construct
-                ret = new Str(null, -1, false, false, false, false, null);
+                ret = new Str(null, -1, false, false, false, false, false, null);
                 break;
 
             case JJTFOR_STMT:
@@ -348,6 +349,7 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
             case JJTUNICODE:
             case JJTBINARY:
             case JJTFSTRING:
+            case JJTTSTRING:
             case JJTBEGIN_DECORATOR:
             case JJTCOMMA:
             case JJTCOLON:
@@ -615,6 +617,7 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
             case JJTSTRJOIN:
                 Str str2 = (Str) stack.popNode();
                 Object o = stack.popNode();
+                checkTStringImplicitConcat(o, str2);
                 StrJoin ret;
                 if (o instanceof Str) {
                     Str str1 = (Str) o;
@@ -635,6 +638,25 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
 
         //if we found a node not expected in the base, let's give subclasses an opportunity for dealing with it.
         return onCloseNode(n, arity);
+    }
+
+    /**
+     * PEP 750: adjacent t-string literals may only be implicitly concatenated with other t-strings.
+     */
+    private void checkTStringImplicitConcat(Object left, Str right) throws ParseException {
+        final String msg = "cannot mix t-string literals with string or bytes literals";
+        if (left instanceof Str) {
+            if (((Str) left).tstring != right.tstring) {
+                throw new ParseException(msg, right);
+            }
+            return;
+        }
+        StrJoin strJ = (StrJoin) left;
+        for (exprType e : strJ.strs) {
+            if (e instanceof Str && ((Str) e).tstring != right.tstring) {
+                throw new ParseException(msg, right);
+            }
+        }
     }
 
     /**

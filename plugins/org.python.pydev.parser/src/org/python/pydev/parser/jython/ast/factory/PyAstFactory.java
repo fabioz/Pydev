@@ -286,7 +286,7 @@ public class PyAstFactory {
     }
 
     public Str createString(String string) {
-        return new Str(string, Str.TripleSingle, false, false, false, false, null);
+        return new Str(string, Str.TripleSingle, false, false, false, false, false, null);
     }
 
     public Pass createPass() {

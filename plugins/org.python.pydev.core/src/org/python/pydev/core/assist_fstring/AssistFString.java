@@ -37,14 +37,17 @@ public class AssistFString implements IAssistProps {
             return lst;
         }
 
-        // check if the string prefix is byte literal or if it is already a f-string
+        // check if the string prefix is byte literal or if it is already an f-string/t-string
         int partitionOffset = partition.getOffset();
         char firstPrefix = doc.getChar(partitionOffset);
         char penultPrefix = ' ';
-        if (firstPrefix != '\'' && firstPrefix == '\"') {
+        if (firstPrefix != '\'' && firstPrefix != '\"') {
             penultPrefix = doc.getChar(partitionOffset + 1);
         }
-        if (firstPrefix == 'b' || penultPrefix == 'b' || firstPrefix == 'f' || penultPrefix == 'f') {
+        char firstLower = Character.toLowerCase(firstPrefix);
+        char penultLower = Character.toLowerCase(penultPrefix);
+        if (firstLower == 'b' || penultLower == 'b' || firstLower == 'f' || penultLower == 'f'
+                || firstLower == 't' || penultLower == 't') {
             return lst;
         }
 

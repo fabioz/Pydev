@@ -390,9 +390,10 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
                 }
             }
         }
-        if (node.fstring && (node.fstring_nodes == null || node.fstring_nodes.length == 0)) {
+        if ((node.fstring || node.tstring) && (node.fstring_nodes == null || node.fstring_nodes.length == 0)) {
             // Note: if fstring_nodes have been pre-processed (i.e.: in cython parsing), we don't parse
             // it here and just visit those contents in super.visitStr.
+            // t-strings (PEP 750) reuse the same interpolation grammar as f-strings.
             String s = node.s;
             @SuppressWarnings("rawtypes")
             List parseErrors = null;
@@ -435,6 +436,9 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
             startInternalStrColOffset += 1;
         }
         if (node.fstring) {
+            startInternalStrColOffset += 1;
+        }
+        if (node.tstring) {
             startInternalStrColOffset += 1;
         }
         if (node.type == str_typeType.TripleDouble || node.type == str_typeType.TripleSingle) {

@@ -1151,7 +1151,7 @@ public class GenCythonAstImpl {
                 s = value.asString();
             }
 
-            Str str = new Str(s, type, unicode, raw, binary, fstring, null);
+            Str str = new Str(s, type, unicode, raw, binary, fstring, false, null);
             setLine(str, asObject);
             return str;
         }
@@ -1190,7 +1190,7 @@ public class GenCythonAstImpl {
                 }
             }
 
-            Str str = new Str(s, type, unicode, raw, binary, fstring,
+            Str str = new Str(s, type, unicode, raw, binary, fstring, false,
                     stmts.size() == 0 ? null : astFactory.createStmtArray(stmts.toArray()));
             setLine(str, asObject);
             return str;
@@ -1248,7 +1248,7 @@ public class GenCythonAstImpl {
                 s = value.asString();
             }
 
-            Str str = new Str(s, type, unicode, raw, binary, fstring, null);
+            Str str = new Str(s, type, unicode, raw, binary, fstring, false, null);
             setLine(str, asObject);
             return str;
         }
@@ -1266,7 +1266,7 @@ public class GenCythonAstImpl {
                 s = value.asString();
             }
 
-            Str str = new Str(s, type, unicode, raw, binary, fstring, null);
+            Str str = new Str(s, type, unicode, raw, binary, fstring, false, null);
             setLine(str, asObject);
             return str;
         }

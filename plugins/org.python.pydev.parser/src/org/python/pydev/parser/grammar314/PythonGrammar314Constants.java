@@ -109,22 +109,26 @@ public interface PythonGrammar314Constants {
   int COMPLEX = 109;
   int EXPONENT = 110;
   int DIGIT = 111;
-  int SINGLE_STRING = 136;
-  int SINGLE_STRING2 = 137;
-  int TRIPLE_STRING = 138;
-  int TRIPLE_STRING2 = 139;
-  int SINGLE_BSTRING = 140;
-  int SINGLE_BSTRING2 = 141;
-  int TRIPLE_BSTRING = 142;
-  int TRIPLE_BSTRING2 = 143;
-  int SINGLE_FSTRING = 144;
-  int SINGLE_FSTRING2 = 145;
-  int TRIPLE_FSTRING = 146;
-  int TRIPLE_FSTRING2 = 147;
-  int SINGLE_USTRING = 148;
-  int SINGLE_USTRING2 = 149;
-  int TRIPLE_USTRING = 150;
-  int TRIPLE_USTRING2 = 151;
+  int SINGLE_STRING = 144;
+  int SINGLE_STRING2 = 145;
+  int TRIPLE_STRING = 146;
+  int TRIPLE_STRING2 = 147;
+  int SINGLE_BSTRING = 148;
+  int SINGLE_BSTRING2 = 149;
+  int TRIPLE_BSTRING = 150;
+  int TRIPLE_BSTRING2 = 151;
+  int SINGLE_FSTRING = 152;
+  int SINGLE_FSTRING2 = 153;
+  int TRIPLE_FSTRING = 154;
+  int TRIPLE_FSTRING2 = 155;
+  int SINGLE_TSTRING = 156;
+  int SINGLE_TSTRING2 = 157;
+  int TRIPLE_TSTRING = 158;
+  int TRIPLE_TSTRING2 = 159;
+  int SINGLE_USTRING = 160;
+  int SINGLE_USTRING2 = 161;
+  int TRIPLE_USTRING = 162;
+  int TRIPLE_USTRING2 = 163;
 
   int DEFAULT = 0;
   int FORCE_NEWLINE1 = 1;
@@ -144,18 +148,24 @@ public interface PythonGrammar314Constants {
   int IN_FSTRING21 = 15;
   int IN_FSTRING13 = 16;
   int IN_FSTRING23 = 17;
-  int IN_USTRING11 = 18;
-  int IN_USTRING21 = 19;
-  int IN_USTRING13 = 20;
-  int IN_USTRING23 = 21;
-  int IN_STRING1NLC = 22;
-  int IN_STRING2NLC = 23;
-  int IN_USTRING1NLC = 24;
-  int IN_USTRING2NLC = 25;
-  int IN_BSTRING1NLC = 26;
-  int IN_BSTRING2NLC = 27;
-  int IN_FSTRING1NLC = 28;
-  int IN_FSTRING2NLC = 29;
+  int IN_TSTRING11 = 18;
+  int IN_TSTRING21 = 19;
+  int IN_TSTRING13 = 20;
+  int IN_TSTRING23 = 21;
+  int IN_USTRING11 = 22;
+  int IN_USTRING21 = 23;
+  int IN_USTRING13 = 24;
+  int IN_USTRING23 = 25;
+  int IN_STRING1NLC = 26;
+  int IN_STRING2NLC = 27;
+  int IN_USTRING1NLC = 28;
+  int IN_USTRING2NLC = 29;
+  int IN_BSTRING1NLC = 30;
+  int IN_BSTRING2NLC = 31;
+  int IN_FSTRING1NLC = 32;
+  int IN_FSTRING2NLC = 33;
+  int IN_TSTRING1NLC = 34;
+  int IN_TSTRING2NLC = 35;
 
   String[] tokenImage = {
     "<EOF>",
@@ -294,6 +304,14 @@ public interface PythonGrammar314Constants {
     "<token of kind 133>",
     "<token of kind 134>",
     "<token of kind 135>",
+    "<token of kind 136>",
+    "<token of kind 137>",
+    "<token of kind 138>",
+    "<token of kind 139>",
+    "<token of kind 140>",
+    "<token of kind 141>",
+    "<token of kind 142>",
+    "<token of kind 143>",
     "\"\\\'\"",
     "\"\\\"\"",
     "\"\\\'\\\'\\\'\"",
@@ -310,37 +328,47 @@ public interface PythonGrammar314Constants {
     "\"\\\"\"",
     "\"\\\'\\\'\\\'\"",
     "\"\\\"\\\"\\\"\"",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 153>",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 155>",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 157>",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 159>",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 161>",
-    "\"\\\\\\r\\n\"",
-    "<token of kind 163>",
+    "\"\\\'\"",
+    "\"\\\"\"",
+    "\"\\\'\\\'\\\'\"",
+    "\"\\\"\\\"\\\"\"",
     "\"\\\\\\r\\n\"",
     "<token of kind 165>",
     "\"\\\\\\r\\n\"",
     "<token of kind 167>",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "\"\"",
-    "<token of kind 176>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 169>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 171>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 173>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 175>",
+    "\"\\\\\\r\\n\"",
     "<token of kind 177>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 179>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 181>",
+    "\"\\\\\\r\\n\"",
+    "<token of kind 183>",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "\"\"",
+    "<token of kind 194>",
+    "<token of kind 195>",
     "\"\\r\\n\"",
     "\"\\n\"",
     "\"\\r\"",
-    "<token of kind 181>",
-    "<token of kind 182>",
+    "<token of kind 199>",
+    "<token of kind 200>",
   };
 
 }

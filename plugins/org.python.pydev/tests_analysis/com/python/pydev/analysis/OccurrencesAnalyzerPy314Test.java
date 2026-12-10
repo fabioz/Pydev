@@ -194,4 +194,95 @@ public class OccurrencesAnalyzerPy314Test extends AnalysisTestsBase {
         }
     }
 
+    public void testSyntaxErrorOnTStrings() throws Exception {
+        doc = new Document("t'tstring{'");
+        IMessage[] messages = checkError("SyntaxError: Empty expression not allowed in f-string, Unbalanced '{'");
+        assertEquals(1, messages.length);
+        assertEquals(1, messages[0].getStartLine(doc));
+        assertEquals(10, messages[0].getStartCol(doc));
+        assertEquals(11, messages[0].getEndCol(doc));
+    }
+
+    public void testErrorOnTStringsExpression() throws Exception {
+        ParseException.verboseExceptions = false;
+        doc = new Document("t'tstring{i i i}'");
+        IMessage[] messages = checkError("SyntaxError: invalid syntax");
+        assertEquals(1, messages.length);
+        assertEquals(1, messages[0].getStartLine(doc));
+        assertEquals(13, messages[0].getStartCol(doc));
+        assertEquals(14, messages[0].getEndCol(doc));
+    }
+
+    public void testErrorOnMultiLineTStringsExpression() throws Exception {
+        ParseException.verboseExceptions = false;
+        doc = new Document("t'''\ntstring{i i i}\n\n'''");
+        IMessage[] messages = checkError("SyntaxError: invalid syntax");
+        assertEquals(1, messages.length);
+        assertEquals(2, messages[0].getStartLine(doc));
+        assertEquals(11, messages[0].getStartCol(doc));
+        assertEquals(12, messages[0].getEndCol(doc));
+    }
+
+    public void testTstringVarNotDeclared() throws Exception {
+        ParseException.verboseExceptions = false;
+        doc = new Document("t'{{{test}}}'");
+        IMessage[] messages = checkError("Undefined variable: test");
+        assertEquals(1, messages.length);
+        assertEquals(1, messages[0].getStartLine(doc));
+        assertEquals(6, messages[0].getStartCol(doc));
+        assertEquals(10, messages[0].getEndCol(doc));
+    }
+
+    public void testSemanticAnalysisOfTStrings() throws Exception {
+        ParseException.verboseExceptions = false;
+        doc = new Document("a = 10\nt'{a}'");
+        checkNoError();
+    }
+
+    public void testSemanticAnalysisOfTStringsUndefined() throws Exception {
+        ParseException.verboseExceptions = false;
+        doc = new Document("a = 10\nt'{b}'");
+        IMessage[] messages = checkError("Undefined variable: b");
+        assertEquals(1, messages.length);
+        assertEquals(2, messages[0].getStartLine(doc));
+        assertEquals(4, messages[0].getStartCol(doc));
+        assertEquals(5, messages[0].getEndCol(doc));
+    }
+
+    public void testEmptyTString() throws Exception {
+        doc = new Document("""
+                def fn():
+                    if True:
+                        return t""
+                """);
+        checkNoError();
+    }
+
+    public void testTStringOkEscapedBraces() throws Exception {
+        doc = new Document("""
+                def fn():
+                    t'{{message}}'
+                """);
+        checkNoError();
+    }
+
+    public void testTStringOkFormatSpec() throws Exception {
+        doc = new Document("""
+                def fn():
+                    var = 10
+                    width = 5
+                    print(t'{var:>{width}}')
+                """);
+        checkNoError();
+    }
+
+    public void testTStringRawOk() throws Exception {
+        doc = new Document("""
+                variety = 'cheddar'
+                x = tr'Try some {variety} cheese!'
+                y = rt'Try some {variety} cheese!'
+                """);
+        checkNoError();
+    }
+
 }
