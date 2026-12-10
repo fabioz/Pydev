@@ -60,6 +60,7 @@ public interface IMiscConstants {
     int TYPE_ARGUMENTS_MISATCH = 16;
     int TYPE_FSTRING_SYNTAX_ERROR = 17;
     int TYPE_INVALID_ENCODING = 18;
+    int TYPE_CONTROL_FLOW_IN_FINALLY = 19;
 
     public static final String PYDEV_ADD_RELAUNCH_IPROCESS_ATTR = "PYDEV_ADD_RELAUNCH_IPROCESS_ATTR";
     public static final String PYDEV_ADD_RELAUNCH_IPROCESS_ATTR_TRUE = "true";

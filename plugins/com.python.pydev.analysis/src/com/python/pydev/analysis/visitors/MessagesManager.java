@@ -498,7 +498,8 @@ public final class MessagesManager {
                 || type == IAnalysisPreferences.TYPE_INDENTATION_PROBLEM
                 || type == IAnalysisPreferences.TYPE_NO_EFFECT_STMT || type == IAnalysisPreferences.TYPE_PEP8
                 || type == IAnalysisPreferences.TYPE_ASSIGNMENT_TO_BUILT_IN_SYMBOL
-                || type == IAnalysisPreferences.TYPE_ARGUMENTS_MISATCH;
+                || type == IAnalysisPreferences.TYPE_ARGUMENTS_MISATCH
+                || type == IAnalysisPreferences.TYPE_CONTROL_FLOW_IN_FINALLY;
     }
 
     /**

@@ -84,6 +84,9 @@ public class AnalysisPreferences extends AbstractAnalysisPreferences {
                     AnalysisPreferenceInitializer.DEFAULT_SEVERITY_FSTRING_ERROR },
             { IAnalysisPreferences.TYPE_INVALID_ENCODING, AnalysisPreferenceInitializer.SEVERITY_INVALID_ENCODING,
                     AnalysisPreferenceInitializer.DEFAULT_SEVERITY_INVALID_ENCODING },
+            { IAnalysisPreferences.TYPE_CONTROL_FLOW_IN_FINALLY,
+                    AnalysisPreferenceInitializer.SEVERITY_CONTROL_FLOW_IN_FINALLY,
+                    AnalysisPreferenceInitializer.DEFAULT_SEVERITY_CONTROL_FLOW_IN_FINALLY },
     };
 
     private HashMap<Integer, Integer> severityTypeMapCache;

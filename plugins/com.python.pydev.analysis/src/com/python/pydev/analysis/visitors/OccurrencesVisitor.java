@@ -41,11 +41,14 @@ import org.python.pydev.parser.jython.SimpleNode;
 import org.python.pydev.parser.jython.ast.Assert;
 import org.python.pydev.parser.jython.ast.Assign;
 import org.python.pydev.parser.jython.ast.AugAssign;
+import org.python.pydev.parser.jython.ast.Break;
 import org.python.pydev.parser.jython.ast.Call;
 import org.python.pydev.parser.jython.ast.ClassDef;
 import org.python.pydev.parser.jython.ast.Compare;
 import org.python.pydev.parser.jython.ast.Comprehension;
+import org.python.pydev.parser.jython.ast.Continue;
 import org.python.pydev.parser.jython.ast.Expr;
+import org.python.pydev.parser.jython.ast.For;
 import org.python.pydev.parser.jython.ast.FunctionDef;
 import org.python.pydev.parser.jython.ast.If;
 import org.python.pydev.parser.jython.ast.Lambda;
@@ -56,6 +59,7 @@ import org.python.pydev.parser.jython.ast.Raise;
 import org.python.pydev.parser.jython.ast.Return;
 import org.python.pydev.parser.jython.ast.Str;
 import org.python.pydev.parser.jython.ast.Subscript;
+import org.python.pydev.parser.jython.ast.TryFinally;
 import org.python.pydev.parser.jython.ast.While;
 import org.python.pydev.parser.jython.ast.Yield;
 import org.python.pydev.parser.jython.ast.decoratorsType;
@@ -92,6 +96,11 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
     private final NoSelfChecker noSelfChecker;
 
     /**
+     * PEP 765: {@code return}/{@code break}/{@code continue} that leave a {@code finally} block.
+     */
+    private final ControlFlowInFinallyChecker controlFlowInFinallyChecker;
+
+    /**
      * Used to check arguments.
      */
     private final ArgumentsChecker argumentsChecker;
@@ -124,6 +133,7 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
 
         this.duplicationChecker = new DuplicationChecker(this);
         this.noSelfChecker = new NoSelfChecker(this);
+        this.controlFlowInFinallyChecker = new ControlFlowInFinallyChecker(this);
     }
 
     private int isInTestScope = 0;
@@ -197,6 +207,56 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
             isInTestScope -= 1;
         }
 
+        controlFlowInFinallyChecker.beforeLoop();
+        try {
+            if (node.body != null) {
+                for (int i = 0; i < node.body.length; i++) {
+                    if (node.body[i] != null) {
+                        node.body[i].accept(this);
+                    }
+                }
+            }
+        } finally {
+            controlFlowInFinallyChecker.afterLoop();
+        }
+        if (node.orelse != null) {
+            node.orelse.accept(this);
+        }
+    }
+
+    @Override
+    public Object visitFor(For node) throws Exception {
+        scope.addStatementSubScope();
+        unhandled_node(node);
+        if (node.target != null) {
+            node.target.accept(this);
+        }
+        if (node.iter != null) {
+            node.iter.accept(this);
+        }
+        controlFlowInFinallyChecker.beforeLoop();
+        try {
+            if (node.body != null) {
+                for (int i = 0; i < node.body.length; i++) {
+                    if (node.body[i] != null) {
+                        node.body[i].accept(this);
+                    }
+                }
+            }
+        } finally {
+            controlFlowInFinallyChecker.afterLoop();
+        }
+        if (node.orelse != null) {
+            node.orelse.accept(this);
+        }
+        scope.removeStatementSubScope();
+        return null;
+    }
+
+    @Override
+    public Object visitTryFinally(TryFinally node) throws Exception {
+        scope.addStatementSubScope();
+        unhandled_node(node);
         if (node.body != null) {
             for (int i = 0; i < node.body.length; i++) {
                 if (node.body[i] != null) {
@@ -204,9 +264,28 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
                 }
             }
         }
-        if (node.orelse != null) {
-            node.orelse.accept(this);
+        if (node.finalbody != null) {
+            controlFlowInFinallyChecker.beforeFinally();
+            try {
+                node.finalbody.accept(this);
+            } finally {
+                controlFlowInFinallyChecker.afterFinally();
+            }
         }
+        scope.removeStatementSubScope();
+        return null;
+    }
+
+    @Override
+    public Object visitBreak(Break node) throws Exception {
+        controlFlowInFinallyChecker.visitBreak(node);
+        return super.visitBreak(node);
+    }
+
+    @Override
+    public Object visitContinue(Continue node) throws Exception {
+        controlFlowInFinallyChecker.visitContinue(node);
+        return super.visitContinue(node);
     }
 
     @Override
@@ -456,6 +535,7 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
 
     @Override
     public Object visitReturn(Return node) throws Exception {
+        controlFlowInFinallyChecker.visitReturn(node);
         isInTestScope += 1;
         Object r = super.visitReturn(node);
         isInTestScope -= 1;
@@ -614,6 +694,9 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
         } else if ((newScopeType & Scope.SCOPE_TYPE_METHOD) != 0) {
             duplicationChecker.beforeFunctionDef((FunctionDef) node); //duplication checker
             noSelfChecker.beforeFunctionDef((FunctionDef) node);
+            controlFlowInFinallyChecker.beforeFunctionDef();
+        } else if (newScopeType == Scope.SCOPE_TYPE_LAMBDA) {
+            controlFlowInFinallyChecker.beforeFunctionDef();
         }
     }
 
@@ -624,8 +707,11 @@ public final class OccurrencesVisitor extends AbstractScopeAnalyzerVisitor {
             duplicationChecker.afterClassDef((ClassDef) node);
 
         } else if (node instanceof FunctionDef) {
+            controlFlowInFinallyChecker.afterFunctionDef();
             duplicationChecker.afterFunctionDef((FunctionDef) node);//duplication checker
             noSelfChecker.afterFunctionDef((FunctionDef) node);
+        } else if (node instanceof Lambda) {
+            controlFlowInFinallyChecker.afterFunctionDef();
         }
     }
 

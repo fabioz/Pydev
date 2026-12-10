@@ -40,6 +40,7 @@ public interface IMessage {
      * @see org.python.pydev.core.IAnalysisPreferences#TYPE_PEP8
      * @see org.python.pydev.core.IAnalysisPreferences#TYPE_ARGUMENTS_MISATCH
      * @see org.python.pydev.core.IAnalysisPreferences#TYPE_INVALID_ENCODING
+     * @see org.python.pydev.core.IAnalysisPreferences#TYPE_CONTROL_FLOW_IN_FINALLY
      * 
      * @return this message type
      */

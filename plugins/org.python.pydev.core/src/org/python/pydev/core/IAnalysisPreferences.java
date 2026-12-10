@@ -34,6 +34,7 @@ public interface IAnalysisPreferences {
     public static final int TYPE_ARGUMENTS_MISATCH = IMiscConstants.TYPE_ARGUMENTS_MISATCH;
     public static final int TYPE_FSTRING_SYNTAX_ERROR = IMiscConstants.TYPE_FSTRING_SYNTAX_ERROR;
     public static final int TYPE_INVALID_ENCODING = IMiscConstants.TYPE_INVALID_ENCODING;
+    public static final int TYPE_CONTROL_FLOW_IN_FINALLY = IMiscConstants.TYPE_CONTROL_FLOW_IN_FINALLY;
 
     public static final String MSG_TO_IGNORE_TYPE_UNUSED_IMPORT = "@UnusedImport";
     public static final String MSG_TO_IGNORE_TYPE_UNUSED_WILD_IMPORT = "@UnusedWildImport";
@@ -50,6 +51,7 @@ public interface IAnalysisPreferences {
     public static final String MSG_TO_IGNORE_TYPE_ASSIGNMENT_TO_BUILT_IN_SYMBOL = "@ReservedAssignment";
     public static final String MSG_TO_IGNORE_TYPE_PEP8 = "@IgnorePep8";
     public static final String MSG_TO_IGNORE_TYPE_ARGUMENTS_MISATCH = "@ArgumentMismatch";
+    public static final String MSG_TO_IGNORE_TYPE_CONTROL_FLOW_IN_FINALLY = "@ControlFlowInFinally";
 
     /**
      * @see org.eclipse.core.resources.IMarker#SEVERITY_ERROR

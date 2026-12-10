@@ -88,6 +88,9 @@ public class AnalysisPreferenceInitializer extends AbstractPreferenceInitializer
     public static final String SEVERITY_INVALID_ENCODING = "SEVERITY_INVALID_ENCODING";
     public static final int DEFAULT_SEVERITY_INVALID_ENCODING = IMarker.SEVERITY_ERROR;
 
+    public static final String SEVERITY_CONTROL_FLOW_IN_FINALLY = "SEVERITY_CONTROL_FLOW_IN_FINALLY";
+    public static final int DEFAULT_SEVERITY_CONTROL_FLOW_IN_FINALLY = IMarker.SEVERITY_WARNING;
+
     public static final String USE_PEP8_CONSOLE = "USE_PEP8_CONSOLE";
     public static final boolean DEFAULT_USE_PEP8_CONSOLE = false;
 

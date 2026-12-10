@@ -31,6 +31,7 @@ public final class AnalysisPreferencesStub extends AbstractAnalysisPreferences {
     public int severityForInvalidModuleName;
     public int severityForAssignmentToBuiltInSymbol;
     public int severityForArgumentsMismatch;
+    public int severityForControlFlowInFinally;
 
     public AnalysisPreferencesStub() {
         severityForUnusedImport = IMarker.SEVERITY_WARNING;
@@ -48,6 +49,7 @@ public final class AnalysisPreferencesStub extends AbstractAnalysisPreferences {
         severityForInvalidModuleName = IMarker.SEVERITY_WARNING;
         severityForAssignmentToBuiltInSymbol = IMarker.SEVERITY_WARNING;
         severityForArgumentsMismatch = IMarker.SEVERITY_INFO;
+        severityForControlFlowInFinally = IMarker.SEVERITY_WARNING;
     }
 
     @Override
@@ -105,6 +107,9 @@ public final class AnalysisPreferencesStub extends AbstractAnalysisPreferences {
             case TYPE_INVALID_ENCODING:
                 // Invalid encoding is always error!
                 return IMarker.SEVERITY_ERROR;
+
+            case TYPE_CONTROL_FLOW_IN_FINALLY:
+                return severityForControlFlowInFinally;
         }
         throw new RuntimeException("unable to get severity for type " + type);
     }

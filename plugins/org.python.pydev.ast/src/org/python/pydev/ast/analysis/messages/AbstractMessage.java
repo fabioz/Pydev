@@ -97,6 +97,8 @@ public abstract class AbstractMessage implements IMessage {
             messages.put(IAnalysisPreferences.TYPE_ARGUMENTS_MISATCH, "%s");
             messages.put(IAnalysisPreferences.TYPE_FSTRING_SYNTAX_ERROR, "SyntaxError: %s");
             messages.put(IAnalysisPreferences.TYPE_INVALID_ENCODING, "Unsupported encoding: %s");
+            // PEP 765 / CPython 3.14: message body passed as argument (return/break/continue).
+            messages.put(IAnalysisPreferences.TYPE_CONTROL_FLOW_IN_FINALLY, "%s");
         }
         return messages.get(getType());
 

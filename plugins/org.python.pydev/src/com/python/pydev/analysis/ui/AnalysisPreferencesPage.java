@@ -118,6 +118,8 @@ public class AnalysisPreferencesPage extends ScopedFieldEditorPreferencePage imp
                 "Redefinition of builtin symbols", 4, values, p, true));
         addField(new RadioGroupFieldEditor(AnalysisPreferenceInitializer.SEVERITY_INVALID_ENCODING,
                 "Unsupported encoding", 4, values, p, true));
+        addField(new RadioGroupFieldEditor(AnalysisPreferenceInitializer.SEVERITY_CONTROL_FLOW_IN_FINALLY,
+                "Control flow leaving finally block (PEP 765)", 4, values, p, true));
         //TODO: Add ARGUMENTS_MISMATCH again later on
         //addField(new RadioGroupFieldEditor(AnalysisPreferenceInitializer.SEVERITY_ARGUMENTS_MISMATCH, "Arguments mismatch", 4,values,p, true));
 

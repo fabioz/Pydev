@@ -1,3 +1,6 @@
+After 13.1.0
+<li>Code analysis warns on return/break/continue that leave a finally block (PEP 765 / CPython 3.14 SyntaxWarning), for any project grammar version.</li>
+
 After 1.5.0
 Fixed invalid addition of 'self' patch from Tassilo Barth: http://sourceforge.net/tracker/?func=detail&atid=577329&aid=2882305&group_id=85796
 
