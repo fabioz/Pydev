@@ -1397,7 +1397,9 @@ void begin_finally_stmt(): {}
 { <FINALLY> {grammarActions.addSpecialToken("finally", STRATEGY_BEFORE_NEXT);} {grammarActions.addSpecialToken(":", STRATEGY_BEFORE_NEXT);} <COLON>
 }
 
-//except_clause: 'except' [test [as test]]
+//except_clause: 'except' [ (test (',' test)* [','] | test ['as' test]) ]
+// PEP 758 (3.14+): unparenthesized except list without 'as' (incl. trailing comma /
+// singleton 'except A,:') → same Tuple AST as parenthesized form; mirrors SmartTestList
 void except_clause(SimpleNode tryNode): {}
 {
 	(
@@ -1406,7 +1408,13 @@ void except_clause(SimpleNode tryNode): {}
 	begin_except_multiply_clause() {this.grammarActions.addToPeek("except*",false);}
 	)
 
-	[test() [{grammarActions.findTokenAndAdd("as");}<AS> test()]] {grammarActions.findTokenAndAdd(":");}<COLON> suite()
+	[
+		LOOKAHEAD(test() <COMMA>)
+		(test() (LOOKAHEAD(2) {grammarActions.findTokenAndAdd(",");}<COMMA> test())* [Comma()]) #tuple(>1)
+	|
+		test() [{grammarActions.findTokenAndAdd("as");}<AS> test()]
+	]
+	{grammarActions.findTokenAndAdd(":");}<COLON> suite()
 }
 
 void begin_except_clause(): {}
