@@ -1314,6 +1314,8 @@ public class PythonNature extends AbstractPythonNature implements IPythonNature 
                 return GRAMMAR_PYTHON_VERSION_3_12;
             case "3.13":
                 return GRAMMAR_PYTHON_VERSION_3_13;
+            case "3.14":
+                return GRAMMAR_PYTHON_VERSION_3_14;
             /*[[[end]]]*/
             // @formatter:on
             default:
