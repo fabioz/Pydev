@@ -2,12 +2,12 @@
 
 The TypeScript workflow finds any host Python 3 and invokes named methods one-by-one:
 
-  python bootstrap_env.py set_up_python_3_8 <worktree>
+  python bootstrap_env.py set_up_python_3_9 <worktree>
   python bootstrap_env.py set_up_jdk_17 <worktree>
   ...
 
 Downloads use the stdlib only. Versions match .github/workflows/tests-pydev.yml:
-CPython 3.8.12, Temurin JDK 17, and Maven 3.9.5. Pip package names match that
+CPython 3.9.13, Temurin JDK 17, and Maven 3.9.5. Pip package names match that
 workflow and stay unpinned.
 """
 
@@ -32,8 +32,8 @@ except ImportError:  # pragma: no cover - Python 3 always has urllib.error
     HTTPError = URLError = Exception
 
 
-PYTHON_VERSION = "3.8.12"
-PBS_TAG = "20220227"
+PYTHON_VERSION = "3.9.13"
+PBS_TAG = "20220528"
 MAVEN_VERSION = "3.9.5"
 JDK_MAJOR = "17"
 
@@ -71,8 +71,8 @@ INTERPRETER_INFO_RELATIVE = os.path.join(
 
 PIP_PACKAGES = ["PyQt5", "cython", "numpy", "django", "zope.interface"]
 
-# python-build-standalone never published CPython 3.8.12 for linux arm64 or windows arm64.
-# 20220227 is the last release that still ships exactly 3.8.12.
+# python-build-standalone never published CPython 3.9.13 for windows arm64.
+# 20220528 is the release that ships exactly 3.9.13 (later tags move past it).
 PBS_TRIPLES = {
     ("linux", "x64"): "x86_64-unknown-linux-gnu",
     ("mac", "x64"): "x86_64-apple-darwin",
@@ -469,7 +469,7 @@ def run(cmd, cwd=None, env=None):
         raise SystemExit("Command failed (%s): %s" % (code, " ".join(cmd)))
 
 
-def output_has_python_3812(text):
+def output_has_python_3913(text):
     for line in text.splitlines():
         if line.strip() == "Python %s" % PYTHON_VERSION:
             return True
@@ -721,13 +721,13 @@ def ensure_executable(path):
         os.chmod(path, mode | 0o111)
 
 
-def set_up_python_3_8(worktree=None):
-    """Install CPython 3.8.12 via python-build-standalone and create ~/.beolis/pydev-venv."""
+def set_up_python_3_9(worktree=None):
+    """Install CPython 3.9.13 via python-build-standalone and create ~/.beolis/pydev-venv."""
     del worktree  # Reserved for CLI symmetry with other set_up_* methods.
     existing = base_python()
     if existing:
         code, text = capture([existing, "--version"])
-        if code == 0 and output_has_python_3812(text):
+        if code == 0 and output_has_python_3913(text):
             eprint("CPython %s already installed at %s" % (PYTHON_VERSION, existing))
             base = existing
         else:
@@ -749,7 +749,7 @@ def set_up_python_3_8(worktree=None):
             raise SystemExit("CPython archive did not contain a python executable under %s" % PYTHON_ROOT)
         ensure_executable(installed)
         code, text = capture([installed, "--version"])
-        if code != 0 or not output_has_python_3812(text):
+        if code != 0 or not output_has_python_3913(text):
             raise SystemExit("Installed interpreter is not CPython %s:\n%s" % (PYTHON_VERSION, text))
         eprint("Installed CPython %s at %s" % (PYTHON_VERSION, installed))
         base = installed
@@ -757,7 +757,7 @@ def set_up_python_3_8(worktree=None):
     candidate = venv_python()
     if os.path.isfile(candidate):
         code, text = capture([candidate, "--version"])
-        if code == 0 and output_has_python_3812(text):
+        if code == 0 and output_has_python_3913(text):
             eprint("venv already at Python %s (%s)" % (PYTHON_VERSION, candidate))
             return candidate
     if os.path.isdir(VENV_ROOT):
@@ -767,7 +767,7 @@ def set_up_python_3_8(worktree=None):
     if not os.path.isfile(candidate):
         raise SystemExit("venv did not create %s" % candidate)
     code, text = capture([candidate, "--version"])
-    if code != 0 or not output_has_python_3812(text):
+    if code != 0 or not output_has_python_3913(text):
         raise SystemExit("venv interpreter is not CPython %s:\n%s" % (PYTHON_VERSION, text))
     return candidate
 
@@ -880,7 +880,7 @@ def set_up_python_packages(worktree=None):
     del worktree
     python = venv_python()
     if not os.path.isfile(python):
-        raise SystemExit("venv interpreter is missing: %s; run set_up_python_3_8 first" % python)
+        raise SystemExit("venv interpreter is missing: %s; run set_up_python_3_9 first" % python)
     if packages_ready(python):
         eprint("Python packages already importable; skipping pip install")
         return
@@ -928,9 +928,9 @@ def write_test_dependent_beolis_properties(worktree):
     venv = venv_python()
     java_home = find_java_home(JDK_ROOT)
     if not base or not os.path.isfile(base):
-        raise SystemExit("CPython is missing under %s; run set_up_python_3_8 first" % PYTHON_ROOT)
+        raise SystemExit("CPython is missing under %s; run set_up_python_3_9 first" % PYTHON_ROOT)
     if not os.path.isfile(venv):
-        raise SystemExit("venv interpreter is missing: %s; run set_up_python_3_8 first" % venv)
+        raise SystemExit("venv interpreter is missing: %s; run set_up_python_3_9 first" % venv)
     if not java_home:
         raise SystemExit("Temurin JDK is missing under %s; run set_up_jdk_17 first" % JDK_ROOT)
 
@@ -1048,7 +1048,7 @@ def write_report(worktree):
 
 
 SETUP_METHODS = (
-    "set_up_python_3_8",
+    "set_up_python_3_9",
     "set_up_jdk_17",
     "set_up_maven",
     "set_up_python_packages",

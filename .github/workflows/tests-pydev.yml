@@ -31,12 +31,12 @@ jobs:
         run:  echo "version=$(mvn -q -v)" >> $GITHUB_OUTPUT
         shell: bash
           
-      - name: Set up Python 3.8
+      - name: Set up Python 3.9
         uses: actions/setup-python@v2
         with:
-          python-version: 3.8.12
+          python-version: 3.9.13
           
-      - name: Set up Python 3.8 deps
+      - name: Set up Python 3.9 deps
         run: |
             python3 -m pip install PyQt5 cython numpy django zope.interface
 

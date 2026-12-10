@@ -16,7 +16,7 @@ if HERE not in sys.path:
 
 
 REQUIRED_SETUP_METHODS = [
-    "set_up_python_3_8",
+    "set_up_python_3_9",
     "set_up_jdk_17",
     "set_up_maven",
     "set_up_python_packages",
@@ -34,7 +34,8 @@ class BootstrapEnvApiTests(unittest.TestCase):
             self.assertTrue(callable(getattr(self.mod, name, None)), "missing %s" % name)
 
     def test_versions_match_ci(self):
-        self.assertEqual(self.mod.PYTHON_VERSION, "3.8.12")
+        self.assertEqual(self.mod.PYTHON_VERSION, "3.9.13")
+        self.assertEqual(self.mod.PBS_TAG, "20220528")
         self.assertEqual(self.mod.MAVEN_VERSION, "3.9.5")
         self.assertEqual(self.mod.JDK_MAJOR, "17")
         self.assertEqual(
@@ -160,8 +161,8 @@ class BootstrapEnvApiTests(unittest.TestCase):
             self.assertEqual(os.path.realpath(shim), os.path.realpath(target))
 
     def test_version_probe_helpers(self):
-        self.assertTrue(self.mod.output_has_python_3812("Python 3.8.12\n"))
-        self.assertFalse(self.mod.output_has_python_3812("Python 3.8.13\n"))
+        self.assertTrue(self.mod.output_has_python_3913("Python 3.9.13\n"))
+        self.assertFalse(self.mod.output_has_python_3913("Python 3.9.14\n"))
         self.assertTrue(self.mod.output_has_java_17('openjdk version "17.0.21" 2024-10-15\n'))
         self.assertTrue(self.mod.output_has_maven("Apache Maven 3.9.5 (abc)\n"))
         self.assertFalse(self.mod.output_has_maven("Apache Maven 3.9.50 (abc)\n"))
@@ -228,9 +229,9 @@ class WritePropertiesTests(unittest.TestCase):
             os.makedirs(props_dir)
 
             base_prefix = os.path.join(worktree, "python-prefix")
-            stdlib = os.path.join(base_prefix, "lib", "python3.8")
+            stdlib = os.path.join(base_prefix, "lib", "python3.9")
             dynload = os.path.join(stdlib, "lib-dynload")
-            site = os.path.join(worktree, "venv", "lib", "python3.8", "site-packages")
+            site = os.path.join(worktree, "venv", "lib", "python3.9", "site-packages")
             java_home = os.path.join(worktree, "jdk")
             java_bin = os.path.join(java_home, "bin")
             for path in (stdlib, dynload, site, java_bin):

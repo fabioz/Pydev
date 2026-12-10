@@ -11,8 +11,8 @@ import type { WorkflowCommandExecutionResult, WorkflowContext } from "./types.ts
 type HostOs = "linux" | "mac" | "windows";
 type HostArch = "x64" | "arm64";
 
-const PBS_TAG = "20220227";
-const PYTHON_VERSION = "3.8.12";
+const PBS_TAG = "20220528";
+const PYTHON_VERSION = "3.9.13";
 
 const PBS_TRIPLES: { [key: string]: string } = {
   "linux/x64": "x86_64-unknown-linux-gnu",
@@ -22,7 +22,7 @@ const PBS_TRIPLES: { [key: string]: string } = {
 };
 
 const SETUP_METHODS = [
-  "set_up_python_3_8",
+  "set_up_python_3_9",
   "set_up_jdk_17",
   "set_up_maven",
   "set_up_python_packages",

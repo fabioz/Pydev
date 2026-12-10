@@ -27,7 +27,7 @@ PROPERTIES_REL = os.path.join(
 
 
 SETUP_METHODS = [
-    "set_up_python_3_8",
+    "set_up_python_3_9",
     "set_up_jdk_17",
     "set_up_maven",
     "set_up_python_packages",
