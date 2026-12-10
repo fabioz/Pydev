@@ -440,6 +440,15 @@ MORE : /* Strings */
 |   < (["r", "R"] ["f", "F"])? "'''" > :  IN_FSTRING13
 |   < (["r", "R"] ["f", "F"])? "\"\"\"" > :  IN_FSTRING23
 
+|   < (["t", "T"]) (["r", "R"])? "'" > :  IN_TSTRING11
+|   < (["t", "T"]) (["r", "R"])? "\"" > :  IN_TSTRING21
+|   < (["t", "T"]) (["r", "R"])? "'''" > :  IN_TSTRING13
+|   < (["t", "T"]) (["r", "R"])? "\"\"\"" > :  IN_TSTRING23
+|   < (["r", "R"] ["t", "T"])? "'" > :  IN_TSTRING11
+|   < (["r", "R"] ["t", "T"])? "\"" > :  IN_TSTRING21
+|   < (["r", "R"] ["t", "T"])? "'''" > :  IN_TSTRING13
+|   < (["r", "R"] ["t", "T"])? "\"\"\"" > :  IN_TSTRING23
+
 |   < (["r", "R"])? "'" > :  IN_STRING11
 |   < (["r", "R"])? "\"" > :  IN_STRING21
 |   < (["r", "R"])? "'''" > :  IN_STRING13
@@ -471,6 +480,15 @@ MORE : /* Strings */
 <IN_FSTRING13> TOKEN : { <TRIPLE_FSTRING: "'''"> {
     matchedToken.image = image.toString(); } : DEFAULT}
 <IN_FSTRING23> TOKEN : { <TRIPLE_FSTRING2: "\"\"\""> {
+    matchedToken.image = image.toString(); } : DEFAULT}
+
+<IN_TSTRING11> TOKEN : { <SINGLE_TSTRING: "'"> {
+    matchedToken.image = image.toString(); } : DEFAULT}
+<IN_TSTRING21> TOKEN : { <SINGLE_TSTRING2: "\""> {
+    matchedToken.image = image.toString(); } : DEFAULT}
+<IN_TSTRING13> TOKEN : { <TRIPLE_TSTRING: "'''"> {
+    matchedToken.image = image.toString(); } : DEFAULT}
+<IN_TSTRING23> TOKEN : { <TRIPLE_TSTRING2: "\"\"\""> {
     matchedToken.image = image.toString(); } : DEFAULT}
 
 <IN_USTRING11> TOKEN : { <SINGLE_USTRING: "'"> {
@@ -530,6 +548,18 @@ MORE : /* Strings */
 |   <("\\" ("\n"|"\r"))> { image.setLength(image.length()-2); } : IN_FSTRING2NLC
 }
 
+<IN_TSTRING11> MORE:
+{
+    <"\\\r\n">           { image.setLength(image.length()-3); } : IN_TSTRING1NLC
+|   <("\\" ("\n"|"\r"))> { image.setLength(image.length()-2); } : IN_TSTRING1NLC
+}
+
+<IN_TSTRING21> MORE:
+{
+    <"\\\r\n">           { image.setLength(image.length()-3); } : IN_TSTRING2NLC
+|   <("\\" ("\n"|"\r"))> { image.setLength(image.length()-2); } : IN_TSTRING2NLC
+}
+
 <IN_STRING1NLC> MORE:
 {
  <""> : IN_STRING11
@@ -570,8 +600,18 @@ MORE : /* Strings */
  <""> : IN_FSTRING21
 }
 
-<IN_STRING11, IN_USTRING11, IN_BSTRING11, IN_FSTRING11> MORE: { <("\\" ("\\"|"'")) | ~["\n","\r"]> }
-<IN_STRING21, IN_USTRING21, IN_BSTRING21, IN_FSTRING21> MORE: { <("\\" ("\\"|"\"")) | ~["\n","\r"]> }
+<IN_TSTRING1NLC> MORE:
+{
+ <""> : IN_TSTRING11
+}
+
+<IN_TSTRING2NLC> MORE:
+{
+ <""> : IN_TSTRING21
+}
+
+<IN_STRING11, IN_USTRING11, IN_BSTRING11, IN_FSTRING11, IN_TSTRING11> MORE: { <("\\" ("\\"|"'")) | ~["\n","\r"]> }
+<IN_STRING21, IN_USTRING21, IN_BSTRING21, IN_FSTRING21, IN_TSTRING21> MORE: { <("\\" ("\\"|"\"")) | ~["\n","\r"]> }
 
 /* This is a test to see if we can make the loading of strings more efficient (and maybe replace the MORE that is declared below.
 I stopped this because I've seen that making the CharStream was apparently the number 1 thing to do, but it might be worth
@@ -598,7 +638,7 @@ comming back to this approach later).
 }
 */
 
-<IN_STRING13, IN_STRING23, IN_USTRING13, IN_USTRING23, IN_BSTRING13, IN_BSTRING23, IN_FSTRING13, IN_FSTRING23> MORE:
+<IN_STRING13, IN_STRING23, IN_USTRING13, IN_USTRING23, IN_BSTRING13, IN_BSTRING23, IN_FSTRING13, IN_FSTRING23, IN_TSTRING13, IN_TSTRING23> MORE:
 {
     <"\r\n"> {
         int l = image.length();
@@ -1975,4 +2015,8 @@ void String() #void :
 |   ( t=<SINGLE_FSTRING2> { grammarActions.makeString(t, 1, (Str)jjtThis); } {} )#FString
 |   ( t=<TRIPLE_FSTRING> { grammarActions.makeString(t, 3, (Str)jjtThis); } {} )#FString
 |   ( t=<TRIPLE_FSTRING2> { grammarActions.makeString(t, 3, (Str)jjtThis); } {} )#FString
+|   ( t=<SINGLE_TSTRING> { grammarActions.makeString(t, 1, (Str)jjtThis); } {} )#TString
+|   ( t=<SINGLE_TSTRING2> { grammarActions.makeString(t, 1, (Str)jjtThis); } {} )#TString
+|   ( t=<TRIPLE_TSTRING> { grammarActions.makeString(t, 3, (Str)jjtThis); } {} )#TString
+|   ( t=<TRIPLE_TSTRING2> { grammarActions.makeString(t, 3, (Str)jjtThis); } {} )#TString
 }

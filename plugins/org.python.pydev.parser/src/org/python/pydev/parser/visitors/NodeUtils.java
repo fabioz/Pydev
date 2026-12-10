@@ -1162,6 +1162,9 @@ public final class NodeUtils {
         if (node.fstring) {
             buffer.append("f");
         }
+        if (node.tstring) {
+            buffer.append("t");
+        }
         if (node.unicode) {
             buffer.append("u");
         }

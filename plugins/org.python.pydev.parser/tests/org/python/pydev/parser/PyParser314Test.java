@@ -1,6 +1,7 @@
 package org.python.pydev.parser;
 
 import java.util.Iterator;
+import java.util.List;
 
 import org.python.pydev.core.IGrammarVersionProvider;
 import org.python.pydev.core.IPythonNature;
@@ -8,6 +9,7 @@ import org.python.pydev.core.IPythonNature.Versions;
 import org.python.pydev.parser.grammar314.PythonGrammar314;
 import org.python.pydev.parser.jython.SimpleNode;
 import org.python.pydev.parser.jython.ast.Name;
+import org.python.pydev.parser.jython.ast.Str;
 import org.python.pydev.parser.jython.ast.TryExcept;
 import org.python.pydev.parser.jython.ast.Tuple;
 import org.python.pydev.parser.jython.ast.excepthandlerType;
@@ -239,6 +241,146 @@ public class PyParser314Test extends PyParserTestBase {
                 """;
         Tuple type = assertMultiExceptTuple(parseLegalDocStr(s), true, "ExceptionA");
         assertTrue(type.endsWithComma);
+    }
+
+    public void testTString() {
+        parseLegalDocStr("a = t'some{string}'\n");
+    }
+
+    public void testTStringDoubleQuotes() {
+        parseLegalDocStr("a = t\"Try some {variety} cheese!\"\n");
+    }
+
+    public void testTStringTriple() {
+        parseLegalDocStr("""
+                a = t'''
+                multi
+                {line}
+                '''
+                """);
+    }
+
+    public void testTStringTripleDouble() {
+        parseLegalDocStr("""
+                a = t\"\"\"
+                multi
+                {line}
+                \"\"\"
+                """);
+    }
+
+    public void testTStringEmpty() {
+        parseLegalDocStr("""
+                def fn():
+                    if True:
+                        return t""
+                """);
+    }
+
+    public void testTStringWithConversionAndFormat() {
+        parseLegalDocStr("a = t'{value!r:>10}'\n");
+    }
+
+    public void testTStringNestedBraces() {
+        parseLegalDocStr("a = t'{{{test}}}'\n");
+    }
+
+    public void testTStringIllegalOn313() {
+        String s = "a = t'some{string}'\n";
+        setDefaultVersion(IPythonNature.GRAMMAR_PYTHON_VERSION_3_13);
+        try {
+            parseILegalDocStr(s);
+        } finally {
+            setDefaultVersion(IPythonNature.GRAMMAR_PYTHON_VERSION_3_14);
+        }
+    }
+
+    public void testTStringInvalidPrefixFt() {
+        parseILegalDocStr("a = ft'some'\n");
+    }
+
+    public void testTStringInvalidPrefixTf() {
+        parseILegalDocStr("a = tf'some'\n");
+    }
+
+    public void testTStringInvalidPrefixBt() {
+        parseILegalDocStr("a = bt'some'\n");
+    }
+
+    public void testTStringInvalidPrefixTb() {
+        parseILegalDocStr("a = tb'some'\n");
+    }
+
+    public void testTStringInvalidPrefixUt() {
+        parseILegalDocStr("a = ut'some'\n");
+    }
+
+    public void testTStringInvalidPrefixTu() {
+        parseILegalDocStr("a = tu'some'\n");
+    }
+
+    public void testTStringImplicitConcatLegal() {
+        parseLegalDocStr("a = t'a' t'b'\n");
+        parseLegalDocStr("a = t\"a\" t\"b\"\n");
+        parseLegalDocStr("a = t'Hello ' t'{name}'\n");
+        parseLegalDocStr("a = rt'a' t'b'\n");
+        parseLegalDocStr("a = T'a' t'b'\n");
+    }
+
+    public void testTStringImplicitConcatIllegalWithPlain() {
+        parseILegalDocStr("a = t'a' 'b'\n");
+        parseILegalDocStr("a = 'a' t'b'\n");
+        parseILegalDocStr("a = t\"a\" \"b\"\n");
+        parseILegalDocStr("a = \"a\" t\"b\"\n");
+    }
+
+    public void testTStringImplicitConcatIllegalWithFString() {
+        parseILegalDocStr("a = t'a' f'b'\n");
+        parseILegalDocStr("a = f'a' t'b'\n");
+        parseILegalDocStr("a = t\"a\" f\"b\"\n");
+    }
+
+    public void testTStringImplicitConcatIllegalWithBytes() {
+        parseILegalDocStr("a = t'a' b'b'\n");
+        parseILegalDocStr("a = b'a' t'b'\n");
+    }
+
+    public void testTStringImplicitConcatIllegalWithRaw() {
+        parseILegalDocStr("a = t'a' r'b'\n");
+        parseILegalDocStr("a = r'a' t'b'\n");
+    }
+
+    private void checkStr(String s, String expected, boolean binary, boolean fstring, boolean tstring,
+            boolean unicode, boolean raw) {
+        SequencialASTIteratorVisitor visitor = SequencialASTIteratorVisitor.create(parseLegalDocStr(s), true);
+        List<ASTEntry> asList = visitor.getAsList(Str.class);
+        assertEquals(1, asList.size());
+        ASTEntry entry = asList.iterator().next();
+        Str str = (Str) entry.node;
+        assertEquals(binary, str.binary);
+        assertEquals(fstring, str.fstring);
+        assertEquals(tstring, str.tstring);
+        assertEquals(unicode, str.unicode);
+        assertEquals(raw, str.raw);
+        assertEquals(expected, str.s);
+    }
+
+    public void testTStringFlags() throws Exception {
+        checkStr("t''", "", false, false, true, false, false);
+        checkStr("t's'", "s", false, false, true, false, false);
+        checkStr("T''", "", false, false, true, false, false);
+        checkStr("tr''", "", false, false, true, false, true);
+        checkStr("tr's'", "s", false, false, true, false, true);
+        checkStr("rt''", "", false, false, true, false, true);
+        checkStr("rt's'", "s", false, false, true, false, true);
+        checkStr("TR''", "", false, false, true, false, true);
+        checkStr("RT''", "", false, false, true, false, true);
+
+        // f-strings still work on 3.14 and are mutually exclusive with t-strings
+        checkStr("f''", "", false, true, false, false, false);
+        checkStr("f's'", "s", false, true, false, false, false);
+        checkStr("fr''", "", false, true, false, false, true);
+        checkStr("rf''", "", false, true, false, false, true);
     }
 
     private static TryExcept getTryExcept(SimpleNode ast) {

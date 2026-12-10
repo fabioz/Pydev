@@ -483,6 +483,7 @@ public final class DefaultPythonGrammarActions implements IPythonGrammarActions 
         boolean ustring = false;
         boolean bstring = false;
         boolean fstring = false;
+        boolean tstring = false;
         if (quoteChar == 'u' || quoteChar == 'U') {
             ustring = true;
             start++;
@@ -491,6 +492,9 @@ public final class DefaultPythonGrammarActions implements IPythonGrammarActions 
             start++;
         } else if (quoteChar == 'f' || quoteChar == 'F') {
             fstring = true;
+            start++;
+        } else if (quoteChar == 't' || quoteChar == 'T') {
+            tstring = true;
             start++;
         }
         quoteChar = s.charAt(start);
@@ -503,6 +507,9 @@ public final class DefaultPythonGrammarActions implements IPythonGrammarActions 
                 } else if (quoteCharAux == 'b' || quoteCharAux == 'B') {
                     bstring = true;
                     start++;
+                } else if (quoteCharAux == 't' || quoteCharAux == 'T') {
+                    tstring = true;
+                    start++;
                 }
             }
             String str = s.substring(quotes + start + 1, s.length() - quotes);
@@ -513,6 +520,7 @@ public final class DefaultPythonGrammarActions implements IPythonGrammarActions 
             strToFill.raw = true;
             strToFill.binary = bstring;
             strToFill.fstring = fstring;
+            strToFill.tstring = tstring;
 
         } else {
             int n = s.length() - quotes;
@@ -526,6 +534,7 @@ public final class DefaultPythonGrammarActions implements IPythonGrammarActions 
             strToFill.raw = false;
             strToFill.binary = bstring;
             strToFill.fstring = fstring;
+            strToFill.tstring = tstring;
         }
     }
 

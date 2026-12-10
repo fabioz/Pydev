@@ -441,4 +441,24 @@ public class AssistFStringTest extends TestCase {
                 "x = 10";
         checkNoCompletions(d, 5);
     }
+
+    public void testSkipTString() throws BadLocationException, MisconfigurationException {
+        checkNoCompletions("t'something %s' % (a,)", 5);
+    }
+
+    public void testSkipTStringRaw() throws BadLocationException, MisconfigurationException {
+        checkNoCompletions("tr'something %s' % (a,)", 5);
+    }
+
+    public void testSkipTStringRt() throws BadLocationException, MisconfigurationException {
+        checkNoCompletions("rt'something %s' % (a,)", 5);
+    }
+
+    public void testSkipTStringUppercase() throws BadLocationException, MisconfigurationException {
+        checkNoCompletions("T'something %s' % (a,)", 5);
+    }
+
+    public void testSkipTStringUppercaseRt() throws BadLocationException, MisconfigurationException {
+        checkNoCompletions("RT'something %s' % (a,)", 5);
+    }
 }

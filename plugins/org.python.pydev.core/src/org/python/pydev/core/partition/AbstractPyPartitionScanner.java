@@ -83,9 +83,11 @@ public class AbstractPyPartitionScanner extends CustomRuleBasedPartitionScanner 
         //                breaksOnEOF, escapeContinuesLine);
 
         SingleLineRuleWithMultipleStarts singlelineFString1 = new SingleLineRuleWithMultipleStarts(
-                new String[] { "f'", "fr'" }, "'", singleLineFStringToken1, '\\', true);
+                new String[] { "f'", "fr'", "t'", "tr'", "rt'", "T'", "TR'", "RT'" }, "'", singleLineFStringToken1,
+                '\\', true);
         SingleLineRuleWithMultipleStarts singlelineFString2 = new SingleLineRuleWithMultipleStarts(
-                new String[] { "f\"", "fr\"" }, "\"", singleLineFStringToken2, '\\', true);
+                new String[] { "f\"", "fr\"", "t\"", "tr\"", "rt\"", "T\"", "TR\"", "RT\"" }, "\"",
+                singleLineFStringToken2, '\\', true);
 
         SingleLineRuleWithMultipleStarts singlelineBytes1 = new SingleLineRuleWithMultipleStarts(
                 new String[] { "b'", "br'" }, "'", singleLineBytesToken1, '\\', true);
@@ -124,9 +126,12 @@ public class AbstractPyPartitionScanner extends CustomRuleBasedPartitionScanner 
         // IPredicateRule multilineBytes2 = new MultiLineRule("\"\"\"", "\"\"\"", multiLineBytesToken2, '\\', breaksOnEOF);
 
         MultiLineRuleWithMultipleStarts multilineFString1 = new MultiLineRuleWithMultipleStarts(
-                new String[] { "f'''", "fr'''" }, "'''", multiLineFStringToken1, '\\');
+                new String[] { "f'''", "fr'''", "t'''", "tr'''", "rt'''", "T'''", "TR'''", "RT'''" }, "'''",
+                multiLineFStringToken1, '\\');
         MultiLineRuleWithMultipleStarts multilineFString2 = new MultiLineRuleWithMultipleStarts(
-                new String[] { "f\"\"\"", "fr\"\"\"" }, "\"\"\"", multiLineFStringToken2, '\\');
+                new String[] { "f\"\"\"", "fr\"\"\"", "t\"\"\"", "tr\"\"\"", "rt\"\"\"", "T\"\"\"", "TR\"\"\"",
+                        "RT\"\"\"" },
+                "\"\"\"", multiLineFStringToken2, '\\');
 
         MultiLineRuleWithMultipleStarts multilineBytes1 = new MultiLineRuleWithMultipleStarts(
                 new String[] { "b'''", "br'''" }, "'''", multiLineBytesToken1, '\\');

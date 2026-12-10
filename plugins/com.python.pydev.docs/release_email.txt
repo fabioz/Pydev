@@ -8,6 +8,7 @@ PyDev 14.0.0 Release Highlights
 - Added support for Python 3.14
 - Python 3.14 grammar accepts unparenthesized multi-exception `except` / `except*` clauses (PEP 758)
 - Code analysis warns on `return` / `break` / `continue` that leave a `finally` block (PEP 765 / CPython 3.14 `SyntaxWarning`), for any project grammar version.
+- Python 3.14: template strings (t-strings / PEP 750) supported in the grammar and code analysis
 
 ## Bug Fixes
 
