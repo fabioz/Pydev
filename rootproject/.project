@@ -21,6 +21,11 @@
 			<locationURI>$%7BPARENT-1-PROJECT_LOC%7D/.github</locationURI>
 		</link>
 		<link>
+			<name>.beolis</name>
+			<type>2</type>
+			<locationURI>$%7BPARENT-1-PROJECT_LOC%7D/.beolis</locationURI>
+		</link>
+		<link>
 			<name>.gitignore</name>
 			<type>1</type>
 			<locationURI>$%7BPARENT-1-PROJECT_LOC%7D/.gitignore</locationURI>
