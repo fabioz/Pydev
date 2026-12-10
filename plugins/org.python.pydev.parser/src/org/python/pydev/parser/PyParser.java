@@ -45,6 +45,7 @@ import org.python.pydev.parser.grammar30.PythonGrammar30;
 import org.python.pydev.parser.grammar310.PythonGrammar310;
 import org.python.pydev.parser.grammar311.PythonGrammar311;
 import org.python.pydev.parser.grammar312.PythonGrammar312;
+import org.python.pydev.parser.grammar314.PythonGrammar314;
 import org.python.pydev.parser.grammar36.PythonGrammar36;
 import org.python.pydev.parser.grammar38.PythonGrammar38;
 import org.python.pydev.parser.grammar_cython.PyParserCython;
@@ -137,6 +138,8 @@ public final class PyParser extends BaseParser implements IPyParser {
                 return "grammar: Python 3.12";
             case IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_13:
                 return "grammar: Python 3.13";
+            case IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_14:
+                return "grammar: Python 3.14";
             /*[[[end]]]*/
         }
 
@@ -582,6 +585,9 @@ public final class PyParser extends BaseParser implements IPyParser {
                 break;
             case IPythonNature.GRAMMAR_PYTHON_VERSION_3_13:
                 grammar = new PythonGrammar312(generateTree, in);
+                break;
+            case IPythonNature.GRAMMAR_PYTHON_VERSION_3_14:
+                grammar = new PythonGrammar314(generateTree, in);
                 break;
             /*[[[end]]]*/
             //case CYTHON: not treated here (only in reparseDocument).
