@@ -2613,7 +2613,12 @@ public class GenCythonAstImpl {
         }
 
         private IfExp createCondExpr(JsonObject asObject) {
-            exprType test = asExpr(createNode(asObject.get("test")));
+            // Cython < 3.3 uses "test"; Cython >= 3.3 renamed it to "condition".
+            JsonValue testValue = asObject.get("test");
+            if (testValue == null) {
+                testValue = asObject.get("condition");
+            }
+            exprType test = asExpr(createNode(testValue));
             exprType body = asExpr(createNode(asObject.get("true_val")));
             exprType orelse = asExpr(createNode(asObject.get("false_val")));
 
