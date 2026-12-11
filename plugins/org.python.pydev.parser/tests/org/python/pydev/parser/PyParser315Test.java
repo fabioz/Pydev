@@ -8,7 +8,16 @@ import org.python.pydev.core.IPythonNature;
 import org.python.pydev.core.IPythonNature.Versions;
 import org.python.pydev.parser.grammar315.PythonGrammar315;
 import org.python.pydev.parser.jython.SimpleNode;
+import org.python.pydev.parser.jython.ast.Assign;
+import org.python.pydev.parser.jython.ast.Call;
+import org.python.pydev.parser.jython.ast.Comprehension;
+import org.python.pydev.parser.jython.ast.DictComp;
+import org.python.pydev.parser.jython.ast.Expr;
+import org.python.pydev.parser.jython.ast.ListComp;
+import org.python.pydev.parser.jython.ast.Module;
 import org.python.pydev.parser.jython.ast.Name;
+import org.python.pydev.parser.jython.ast.SetComp;
+import org.python.pydev.parser.jython.ast.Starred;
 import org.python.pydev.parser.jython.ast.Str;
 import org.python.pydev.parser.jython.ast.TryExcept;
 import org.python.pydev.parser.jython.ast.Tuple;
@@ -236,6 +245,110 @@ public class PyParser315Test extends PyParserTestBase {
         assertEquals(unicode, str.unicode);
         assertEquals(raw, str.raw);
         assertEquals(expected, str.s);
+    }
+
+    // --- PEP 798: unpacking in comprehensions ---
+
+    public void testStarredListComp() {
+        Module m = (Module) parseLegalDocStr("x = [*L for L in lists]\n");
+        Assign assign = (Assign) m.body[0];
+        assertTrue(assign.value instanceof ListComp);
+        ListComp listComp = (ListComp) assign.value;
+        assertEquals(ListComp.ListCtx, listComp.ctx);
+        assertTrue(listComp.elt instanceof Starred);
+        Starred starred = (Starred) listComp.elt;
+        assertEquals("L", ((Name) starred.value).id);
+        assertEquals(1, listComp.generators.length);
+        assertEquals("L", ((Name) ((Comprehension) listComp.generators[0]).target).id);
+    }
+
+    public void testStarredSetComp() {
+        Module m = (Module) parseLegalDocStr("x = {*s for s in sets}\n");
+        Assign assign = (Assign) m.body[0];
+        assertTrue(assign.value instanceof SetComp);
+        SetComp setComp = (SetComp) assign.value;
+        assertTrue(setComp.elt instanceof Starred);
+        assertEquals("s", ((Name) ((Starred) setComp.elt).value).id);
+        assertEquals(1, setComp.generators.length);
+        assertEquals("s", ((Name) ((Comprehension) setComp.generators[0]).target).id);
+    }
+
+    public void testStarredGeneratorExp() {
+        Module m = (Module) parseLegalDocStr("x = (*it for it in its)\n");
+        Assign assign = (Assign) m.body[0];
+        assertTrue(assign.value instanceof ListComp);
+        ListComp genExp = (ListComp) assign.value;
+        assertEquals(ListComp.TupleCtx, genExp.ctx);
+        assertTrue(genExp.elt instanceof Starred);
+        assertEquals("it", ((Name) ((Starred) genExp.elt).value).id);
+        assertEquals(1, genExp.generators.length);
+        assertEquals("it", ((Name) ((Comprehension) genExp.generators[0]).target).id);
+    }
+
+    public void testStarredListCompNestedAndIf() {
+        parseLegalDocStr("[*L for group in groups if group for L in group]\n");
+    }
+
+    public void testStarredAsyncComprehensions() {
+        parseLegalDocStr("""
+                async def f():
+                    [*a async for a in agen()]
+                    {*a async for a in agen()}
+                    {**a async for a in agen()}
+                    (*a async for a in agen())
+                """);
+    }
+
+    public void testStarredGenExpAsSoleCallArg() {
+        Module m = (Module) parseLegalDocStr("f(*x for x in it)\n");
+        Expr expr = (Expr) m.body[0];
+        assertTrue(expr.value instanceof Call);
+        Call call = (Call) expr.value;
+        assertEquals(1, call.args.length);
+        assertNull(call.starargs);
+        assertTrue(call.args[0] instanceof ListComp);
+        ListComp genExp = (ListComp) call.args[0];
+        assertTrue(genExp.elt instanceof Starred);
+        assertEquals("x", ((Name) ((Starred) genExp.elt).value).id);
+    }
+
+    public void testStarredWalrusInGeneratorExp() {
+        parseLegalDocStr("(*(y := [i, i + 1]) for i in (0, 2, 4))\n");
+    }
+
+    public void testNonTopLevelStarIsNotUnpackingComp() {
+        // Call with *args inside the element is a normal comprehension, not PEP 798 unpacking.
+        Module m = (Module) parseLegalDocStr("x = [f(*L) for L in lists]\n");
+        Assign assign = (Assign) m.body[0];
+        ListComp listComp = (ListComp) assign.value;
+        assertFalse(listComp.elt instanceof Starred);
+        assertTrue(listComp.elt instanceof Call);
+    }
+
+    public void testMixedDictUnpackAndKeyValueCompIllegal() {
+        parseILegalDocStr("{**d, k: v for d in dicts}\n");
+    }
+
+    public void testParenthesizedStarTupleInListCompIsNotUnpacking() {
+        // (*L,) is a tuple element, not a top-level unpacking comprehension.
+        Module m = (Module) parseLegalDocStr("x = [(*L,) for L in lists]\n");
+        Assign assign = (Assign) m.body[0];
+        ListComp listComp = (ListComp) assign.value;
+        assertFalse(listComp.elt instanceof Starred);
+        assertTrue(listComp.elt instanceof Tuple);
+    }
+
+    public void testDoubleStarredDictComp() {
+        Module m = (Module) parseLegalDocStr("x = {**d for d in dicts}\n");
+        Assign assign = (Assign) m.body[0];
+        assertTrue("Expected DictComp, got: " + assign.value.getClass().getSimpleName(),
+                assign.value instanceof DictComp);
+        DictComp dictComp = (DictComp) assign.value;
+        assertTrue(dictComp.key instanceof Name);
+        assertEquals("d", ((Name) dictComp.key).id);
+        assertNull(dictComp.value);
+        assertEquals(1, dictComp.generators.length);
+        assertEquals("d", ((Name) ((Comprehension) dictComp.generators[0]).target).id);
     }
 
     private static TryExcept getTryExcept(SimpleNode ast) {

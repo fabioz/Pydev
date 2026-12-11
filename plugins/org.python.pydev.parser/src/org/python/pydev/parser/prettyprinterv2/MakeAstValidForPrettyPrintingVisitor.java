@@ -520,9 +520,12 @@ public class MakeAstValidForPrettyPrintingVisitor extends VisitorBase {
     public Object visitDictComp(DictComp node) throws Exception {
         fixNode(node);
 
-        node.key.accept(this);
-
-        node.value.accept(this);
+        if (node.key != null) {
+            node.key.accept(this);
+        }
+        if (node.value != null) {
+            node.value.accept(this);
+        }
         for (comprehensionType c : node.generators) {
             c.accept(this);
         }

@@ -783,7 +783,16 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
         if (dictNode0 instanceof ComprehensionCollection) {
             if (arity == 2) {
                 ComprehensionCollection comp = (ComprehensionCollection) dictNode0;
-                return new SetComp((exprType) stack.popNode(), comp.getGenerators());
+                SimpleNode elt = stack.popNode();
+                // PEP 798: {**expr for ...} → DictComp(key=expr, value=null)
+                if (elt instanceof ExtraArgValue
+                        && ((ExtraArgValue) elt).getId() == JJTEXTRAKEYWORDVALUELIST) {
+                    ExtraArgValue extra = (ExtraArgValue) elt;
+                    DictComp dictComp = new DictComp(extra.value, null, comp.getGenerators());
+                    addSpecialsAndClearOriginal(extra, extra.value);
+                    return dictComp;
+                }
+                return new SetComp((exprType) elt, comp.getGenerators());
 
             } else if (arity == 3) {
                 SimpleNode dictNode1 = stack.popNode(); //we must inverse things here...

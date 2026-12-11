@@ -1570,11 +1570,14 @@ void dictorsetmaker() #void: {}
         )
     )
     |
+    // PEP 798: {**expr for ...} — wrap ** value so TreeBuilder can emit DictComp(key=expr, value=null)
+    LOOKAHEAD(<POWER> test() (<ASYNC>)? <FOR>)
+    ExtraKeywordValueList()
+    (comp_for())+
+    |
     <POWER> expr()
     (
-        //Note: repeat the final construct for the dict
-        comp_for()
-        |
+        //Note: non-comprehension dict unpacking / key-value pairs after **
         (LOOKAHEAD(2) $COMMA ( (test()$COLON test())| (<POWER> expr())  ) )*[$COMMA]
     )
     |
@@ -1655,7 +1658,7 @@ void ExtraArgValueList(): {}
 { {grammarActions.addSpecialToken(grammarActions.createSpecialStr("*", false));} <MULTIPLY> test() }
 
 void ExtraKeywordValueList(): {}
-{ {grammarActions.addSpecialToken(grammarActions.createSpecialStr("**", false));} <POWER> test() }
+{ <POWER> {grammarActions.addSpecialToken("**", STRATEGY_BEFORE_NEXT);} test() }
 
 
 // argument: ( test [comp_for] |
@@ -1679,6 +1682,10 @@ void argument(): {}
         )
         |
         ExtraKeywordValueList()
+        |
+        // PEP 798: f(*x for x in it) == f((*x for x in it))
+        LOOKAHEAD(<MULTIPLY> test() (<ASYNC>)? <FOR>)
+        {grammarActions.pushStarExpr(Starred.Load);}star_expr(){grammarActions.popStarExpr();} (comp_for())+
         |
         ExtraArgValueList()
     )

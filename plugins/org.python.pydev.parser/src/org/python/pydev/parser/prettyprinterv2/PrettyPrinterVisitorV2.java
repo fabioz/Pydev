@@ -505,9 +505,17 @@ public final class PrettyPrinterVisitorV2 extends PrettyPrinterUtilsV2 {
         beforeNode(node);
         int id = doc.pushRecordChanges();
         doc.addRequire("{", node);
-        node.key.accept(this);
-        doc.addRequire(":", lastNode);
-        node.value.accept(this);
+        if (node.value == null) {
+            // PEP 798: {**expr for ...}
+            if (node.key != null) {
+                doc.addRequire("**", node.key);
+                node.key.accept(this);
+            }
+        } else {
+            node.key.accept(this);
+            doc.addRequire(":", lastNode);
+            node.value.accept(this);
+        }
         doc.addRequire(" for ", lastNode);
         for (comprehensionType c : node.generators) {
             c.accept(this);
