@@ -41,7 +41,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
         public static final List<String> VERSION_NUMBERS = new ArrayList<String>();
 
         public static final String JYTHON_VERSION_LATEST = JYTHON_VERSION_3_5;
-        public static final String PYTHON_VERSION_LATEST = PYTHON_VERSION_3_14;
+        public static final String PYTHON_VERSION_LATEST = PYTHON_VERSION_3_15;
         public static final String IRONPYTHON_VERSION_LATEST = IRONPYTHON_VERSION_3_5;
 
         public static final String INTERPRETER_VERSION = "interpreter";
@@ -59,7 +59,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
         
         cog.outl(f'public static final String LATEST_VERSION_NUMBER = "{python_versions_base[-1]}";')
         ]]]*/
-        public static final String LATEST_VERSION_NUMBER = "3.14";
+        public static final String LATEST_VERSION_NUMBER = "3.15";
         /*[[[end]]]*/
 
         static {
@@ -114,6 +114,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
             ALL_PYTHON_VERSIONS.add(PYTHON_VERSION_3_12);
             ALL_PYTHON_VERSIONS.add(PYTHON_VERSION_3_13);
             ALL_PYTHON_VERSIONS.add(PYTHON_VERSION_3_14);
+            ALL_PYTHON_VERSIONS.add(PYTHON_VERSION_3_15);
 
             ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_5);
             ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_6);
@@ -125,6 +126,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
             ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_12);
             ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_13);
             ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_14);
+            ALL_JYTHON_VERSIONS.add(JYTHON_VERSION_3_15);
 
             ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_5);
             ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_6);
@@ -136,6 +138,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
             ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_12);
             ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_13);
             ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_14);
+            ALL_IRONPYTHON_VERSIONS.add(IRONPYTHON_VERSION_3_15);
 
             VERSION_NUMBERS.add("3.5");
             VERSION_NUMBERS.add("3.6");
@@ -147,6 +150,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
             VERSION_NUMBERS.add("3.12");
             VERSION_NUMBERS.add("3.13");
             VERSION_NUMBERS.add("3.14");
+            VERSION_NUMBERS.add("3.15");
 
             mappedVersions.put("3.5", "3.5");
             mappedVersions.put("3.6", "3.6");
@@ -158,6 +162,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
             mappedVersions.put("3.12", "3.12");
             mappedVersions.put("3.13", "3.13");
             mappedVersions.put("3.14", "3.14");
+            mappedVersions.put("3.15", "3.15");
             /*[[[end]]]*/
 
             ALL_PYTHON_VERSIONS.add(PYTHON_VERSION_INTERPRETER);
@@ -283,6 +288,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
     public static final String PYTHON_VERSION_3_12 = "python 3.12";
     public static final String PYTHON_VERSION_3_13 = "python 3.13";
     public static final String PYTHON_VERSION_3_14 = "python 3.14";
+    public static final String PYTHON_VERSION_3_15 = "python 3.15";
 
     public static final String JYTHON_VERSION_3_5 = "jython 3.5";
     public static final String JYTHON_VERSION_3_6 = "jython 3.6";
@@ -294,6 +300,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
     public static final String JYTHON_VERSION_3_12 = "jython 3.12";
     public static final String JYTHON_VERSION_3_13 = "jython 3.13";
     public static final String JYTHON_VERSION_3_14 = "jython 3.14";
+    public static final String JYTHON_VERSION_3_15 = "jython 3.15";
 
     public static final String IRONPYTHON_VERSION_3_5 = "ironpython 3.5";
     public static final String IRONPYTHON_VERSION_3_6 = "ironpython 3.6";
@@ -305,6 +312,7 @@ public interface IPythonNature extends IProjectNature, IGrammarVersionProvider, 
     public static final String IRONPYTHON_VERSION_3_12 = "ironpython 3.12";
     public static final String IRONPYTHON_VERSION_3_13 = "ironpython 3.13";
     public static final String IRONPYTHON_VERSION_3_14 = "ironpython 3.14";
+    public static final String IRONPYTHON_VERSION_3_15 = "ironpython 3.15";
     /*[[[end]]]*/
 
     public static final String JYTHON_VERSION_INTERPRETER = "jython interpreter";
