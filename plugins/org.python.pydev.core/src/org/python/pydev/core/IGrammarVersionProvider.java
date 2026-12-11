@@ -45,8 +45,9 @@ public interface IGrammarVersionProvider {
     public static final int GRAMMAR_PYTHON_VERSION_3_12 = 106;
     public static final int GRAMMAR_PYTHON_VERSION_3_13 = 107;
     public static final int GRAMMAR_PYTHON_VERSION_3_14 = 108;
-    public static final int LATEST_GRAMMAR_PY3_VERSION = GRAMMAR_PYTHON_VERSION_3_14;
-    public static final int LATEST_GRAMMAR_PY2_VERSION = GRAMMAR_PYTHON_VERSION_3_14;
+    public static final int GRAMMAR_PYTHON_VERSION_3_15 = 109;
+    public static final int LATEST_GRAMMAR_PY3_VERSION = GRAMMAR_PYTHON_VERSION_3_15;
+    public static final int LATEST_GRAMMAR_PY2_VERSION = GRAMMAR_PYTHON_VERSION_3_15;
     /*[[[end]]]*/
 
     /**
@@ -115,6 +116,7 @@ class GrammarsIterator {
         grammarVersions.add(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_12);
         grammarVersions.add(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_13);
         grammarVersions.add(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_14);
+        grammarVersions.add(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_15);
         /*[[[end]]]*/
         return Collections.unmodifiableList(grammarVersions);
     }
@@ -140,6 +142,7 @@ class GrammarsIterator {
         grammarVersions.add("3.12");
         grammarVersions.add("3.13");
         grammarVersions.add("3.14");
+        grammarVersions.add("3.15");
         /*[[[end]]]*/
         return Collections.unmodifiableList(grammarVersions);
     }
@@ -166,6 +169,7 @@ class GrammarsIterator {
         ret.put(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_12, "3.12");
         ret.put(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_13, "3.13");
         ret.put(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_14, "3.14");
+        ret.put(IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_15, "3.15");
         /*[[[end]]]*/
         return Collections.unmodifiableMap(ret);
     }
@@ -192,6 +196,7 @@ class GrammarsIterator {
         ret.put("3.12", IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_12);
         ret.put("3.13", IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_13);
         ret.put("3.14", IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_14);
+        ret.put("3.15", IGrammarVersionProvider.GRAMMAR_PYTHON_VERSION_3_15);
         /*[[[end]]]*/
         return Collections.unmodifiableMap(ret);
     }

@@ -8,6 +8,7 @@
     	<ant dir="../grammar311" inheritrefs="false"/>
     	<ant dir="../grammar312" inheritrefs="false"/>
     	<ant dir="../grammar314" inheritrefs="false"/>
+    	<ant dir="../grammar315" inheritrefs="false"/>
         <echo>All parsers generated</echo>
     </target>
 
