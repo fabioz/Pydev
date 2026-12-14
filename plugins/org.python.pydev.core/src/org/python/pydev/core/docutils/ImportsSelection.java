@@ -30,7 +30,8 @@ public class ImportsSelection {
      * @return the import info or null if none is available
      */
     public static ImportInfo getImportsTipperStr(String leftTrimmedLine, final boolean returnEvenEmpty) {
-        if (!leftTrimmedLine.startsWith("from") && !leftTrimmedLine.startsWith("import")) {
+        if (!leftTrimmedLine.startsWith("from") && !leftTrimmedLine.startsWith("import")
+                && !leftTrimmedLine.startsWith("lazy")) {
             return new ImportInfo("", false, false); // it is not an import
         }
 

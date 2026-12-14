@@ -75,4 +75,47 @@ public class PrettyPrinter315Test extends AbstractPrettyPrinterTestBase {
         String s = "x = {**d for d in dicts}\n";
         checkPrettyPrintEqual(s);
     }
+
+    // --- PEP 810: lazy import syntax ---
+
+    public void testLazyImport() {
+        String s = "lazy import json\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyImportFrom() {
+        String s = "lazy from pathlib import Path\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyImportAs() {
+        String s = "lazy import json as j\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyImportFromAs() {
+        String s = "lazy from pathlib import Path as P\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyImportMultiple() {
+        // Without specials the printer emits commas with no trailing space (same as eager imports).
+        String s = "lazy import json,os\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyImportFromMultiple() {
+        String s = "lazy from pathlib import Path,PurePath\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testEagerImportUnchanged() {
+        String s = "import json\nfrom pathlib import Path\n";
+        checkPrettyPrintEqual(s);
+    }
+
+    public void testLazyAsIdentifier() {
+        String s = "lazy = 1\n";
+        checkPrettyPrintEqual(s);
+    }
 }

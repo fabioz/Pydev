@@ -84,7 +84,8 @@ public class TypeshedLoader {
         stmtType[] body = NodeUtils.getBody(ast);
         LinkedList<stmtType> bodyAsList = new LinkedList<>(Arrays.asList(body));
         bodyAsList.add(0,
-                new Import(new aliasType[] { new aliasType(new NameTok("collections", NameTok.ImportName), null) }));
+                new Import(new aliasType[] { new aliasType(new NameTok("collections", NameTok.ImportName), null) },
+                        false));
         Iterator<stmtType> it = bodyAsList.iterator();
 
         while (it.hasNext()) {

@@ -204,7 +204,8 @@ public final class PySelection extends TextSelectionUtils {
 
     /**
      * @param trimmedLine a line that's already trimmed!
-     * @return true if it seems the current line is an import line (i.e.: starts with 'import' or 'from')
+     * @return true if it seems the current line is an import line (i.e.: starts with 'import' or 'from',
+     *         optionally preceded by the PEP 810 soft keyword 'lazy')
      */
     public static boolean isImportLine(String trimmedLine) {
         List<String> split = StringUtils.split(trimmedLine, ' ', '\t');
@@ -212,7 +213,15 @@ public final class PySelection extends TextSelectionUtils {
             return false;
         }
         String pos0 = split.get(0);
-        return pos0.equals("import") || pos0.equals("from");
+        if (pos0.equals("import") || pos0.equals("from")) {
+            return true;
+        }
+        // PEP 810: lazy import / lazy from
+        if (pos0.equals("lazy") && split.size() >= 2) {
+            String pos1 = split.get(1);
+            return pos1.equals("import") || pos1.equals("from");
+        }
+        return false;
     }
 
     /**

@@ -202,4 +202,37 @@ public class PyImportsHandlingTest extends TestCase {
 
     }
 
+    public void testLazyImport() throws Exception {
+        Document doc = new Document("lazy import json\nlazy from pathlib import Path\nimport os\n");
+        PyImportsHandling importsHandling = new PyImportsHandling(doc);
+        Iterator<ImportHandle> it = importsHandling.iterator();
+
+        assertTrue(it.hasNext());
+        ImportHandle next = it.next();
+        assertEquals("lazy import json", next.importFound);
+        assertTrue(next.getImportInfo().get(0).isLazy());
+        assertEquals(null, next.getImportInfo().get(0).getFromImportStr());
+        assertEquals("json", next.getImportInfo().get(0).getImportedStr().get(0));
+
+        assertTrue(it.hasNext());
+        next = it.next();
+        assertEquals("lazy from pathlib import Path", next.importFound);
+        assertTrue(next.getImportInfo().get(0).isLazy());
+        assertEquals("pathlib", next.getImportInfo().get(0).getFromImportStr());
+        assertEquals("Path", next.getImportInfo().get(0).getImportedStr().get(0));
+
+        assertTrue(it.hasNext());
+        next = it.next();
+        assertEquals("import os", next.importFound);
+        assertFalse(next.getImportInfo().get(0).isLazy());
+
+        assertFalse(it.hasNext());
+    }
+
+    public void testLazyNotConfusedWithIdentifier() throws Exception {
+        Document doc = new Document("lazy = 1\nlazy_import = 2\n");
+        PyImportsHandling importsHandling = new PyImportsHandling(doc);
+        assertFalse(importsHandling.iterator().hasNext());
+    }
+
 }

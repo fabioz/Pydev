@@ -2316,7 +2316,7 @@ public abstract class AbstractASTManager implements ICodeCompletionASTManager {
     public Tuple<IModule, String> findModule(String moduleToFind, String currentModule, ICompletionState state,
             IModule current) throws CompletionRecursionException, MisconfigurationException {
         NameTok name = new NameTok(moduleToFind, NameTok.ImportModule);
-        Import impTok = new Import(new aliasType[] { new aliasType(name, null) });
+        Import impTok = new Import(new aliasType[] { new aliasType(name, null) }, false);
 
         List<IToken> tokens = new ArrayList<IToken>();
         List<IToken> imp = AbstractVisitor.makeImportToken(impTok, tokens, currentModule, true,

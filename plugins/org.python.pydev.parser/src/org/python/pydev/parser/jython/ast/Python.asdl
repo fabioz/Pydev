@@ -51,8 +51,8 @@ module Python
 	      | TryFinally(stmt* body, suite finalbody)
 	      | Assert(expr test, expr? msg)
 
-	      | Import(alias* names)
-	      | ImportFrom(NameTok module, alias* names, int? level)
+	      | Import(alias* names, bool? is_lazy)
+	      | ImportFrom(NameTok module, alias* names, int? level, bool? is_lazy)
 
 	      -- Doesn't capture requirement that locals must be
 	      -- defined if globals is

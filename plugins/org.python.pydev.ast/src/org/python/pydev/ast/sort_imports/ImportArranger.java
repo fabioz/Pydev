@@ -46,8 +46,12 @@ public class ImportArranger {
         private final FastStringBuffer lastFromXXXImportWritten = new FastStringBuffer();
         private final FastStringBuffer line = new FastStringBuffer();
         private String from;
+        private boolean isLazy;
 
         public void add(ImportHandleInfo info) {
+            if (containedImports.isEmpty()) {
+                isLazy = info.isLazy();
+            }
             containedImports.add(info);
         }
 
@@ -110,6 +114,9 @@ public class ImportArranger {
 
                 if (firstInLine) {
                     lastFromXXXImportWritten.clear();
+                    if (isLazy) {
+                        lastFromXXXImportWritten.append("lazy ");
+                    }
                     lastFromXXXImportWritten.append("from ");
                     lastFromXXXImportWritten.append(from);
                     lastFromXXXImportWritten.append(" import ");
@@ -400,7 +407,11 @@ public class ImportArranger {
 
             FromImportEntries value = entry.getValue();
 
-            value.setFrom(entry.getKey());
+            String fromKey = entry.getKey();
+            if (fromKey.startsWith("\0lazy\0")) {
+                fromKey = fromKey.substring("\0lazy\0".length());
+            }
+            value.setFrom(fromKey);
             value.checkForCommentsAfterImport();
             value.arrangeAndAdd(all);
         }
@@ -423,10 +434,12 @@ public class ImportArranger {
                 if (fromImportStr == null) {
                     importsWithoutFrom.add(importHandleInfo);
                 } else {
-                    FromImportEntries lst = importsWithFrom.get(fromImportStr);
+                    // Keep lazy and eager imports in separate groups (PEP 810).
+                    String groupKey = importHandleInfo.isLazy() ? ("\0lazy\0" + fromImportStr) : fromImportStr;
+                    FromImportEntries lst = importsWithFrom.get(groupKey);
                     if (lst == null) {
                         lst = new FromImportEntries();
-                        importsWithFrom.put(fromImportStr, lst);
+                        importsWithFrom.put(groupKey, lst);
                     }
                     lst.add(importHandleInfo);
                 }
@@ -522,6 +535,9 @@ public class ImportArranger {
             List<String> importedStr = info.getImportedStr();
             List<String> commentsForImports = info.getCommentsForImports();
             for (int i = 0; i < importedStr.size(); i++) {
+                if (info.isLazy()) {
+                    all.append("lazy ");
+                }
                 all.append("import ");
                 String importedString = importedStr.get(i);
                 String comment = commentsForImports.get(i);

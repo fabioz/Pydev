@@ -458,9 +458,13 @@ public final class PyAutoIndentStrategy implements IHandleScriptAutoEditStrategy
                         String completeLine = ps.getLineWithoutCommentsOrLiterals();
                         String lineToCursor = ps.getLineContentsToCursor().trim();
                         String lineContentsFromCursor = ps.getLineContentsFromCursor();
+                        String leftTrimmedCompleteLine = StringUtils.leftTrim(completeLine);
+                        // PEP 810: also recognize "lazy from ..."
+                        boolean startsWithFrom = leftTrimmedCompleteLine.startsWith("from ")
+                                || leftTrimmedCompleteLine.startsWith("lazy from ");
 
                         if (completeLine.indexOf(" import ") == -1
-                                && StringUtils.leftTrim(completeLine).startsWith("from ")
+                                && startsWithFrom
                                 && !completeLine.startsWith("import ") && !completeLine.endsWith(" import")
                                 && !lineToCursor.endsWith(" import") && !lineContentsFromCursor.startsWith("import")
                                 && !completeLine.startsWith("cimport ") && !completeLine.endsWith(" cimport")

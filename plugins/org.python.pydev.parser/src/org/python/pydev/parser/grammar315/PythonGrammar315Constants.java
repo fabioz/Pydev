@@ -99,36 +99,37 @@ public interface PythonGrammar315Constants {
   int AT = 99;
   int MATCH = 100;
   int CASE = 101;
-  int NAME = 102;
-  int LETTER = 103;
-  int DECNUMBER = 104;
-  int HEXNUMBER = 105;
-  int OCTNUMBER = 106;
-  int BINNUMBER = 107;
-  int FLOAT = 108;
-  int COMPLEX = 109;
-  int EXPONENT = 110;
-  int DIGIT = 111;
-  int SINGLE_STRING = 144;
-  int SINGLE_STRING2 = 145;
-  int TRIPLE_STRING = 146;
-  int TRIPLE_STRING2 = 147;
-  int SINGLE_BSTRING = 148;
-  int SINGLE_BSTRING2 = 149;
-  int TRIPLE_BSTRING = 150;
-  int TRIPLE_BSTRING2 = 151;
-  int SINGLE_FSTRING = 152;
-  int SINGLE_FSTRING2 = 153;
-  int TRIPLE_FSTRING = 154;
-  int TRIPLE_FSTRING2 = 155;
-  int SINGLE_TSTRING = 156;
-  int SINGLE_TSTRING2 = 157;
-  int TRIPLE_TSTRING = 158;
-  int TRIPLE_TSTRING2 = 159;
-  int SINGLE_USTRING = 160;
-  int SINGLE_USTRING2 = 161;
-  int TRIPLE_USTRING = 162;
-  int TRIPLE_USTRING2 = 163;
+  int LAZY = 102;
+  int NAME = 103;
+  int LETTER = 104;
+  int DECNUMBER = 105;
+  int HEXNUMBER = 106;
+  int OCTNUMBER = 107;
+  int BINNUMBER = 108;
+  int FLOAT = 109;
+  int COMPLEX = 110;
+  int EXPONENT = 111;
+  int DIGIT = 112;
+  int SINGLE_STRING = 145;
+  int SINGLE_STRING2 = 146;
+  int TRIPLE_STRING = 147;
+  int TRIPLE_STRING2 = 148;
+  int SINGLE_BSTRING = 149;
+  int SINGLE_BSTRING2 = 150;
+  int TRIPLE_BSTRING = 151;
+  int TRIPLE_BSTRING2 = 152;
+  int SINGLE_FSTRING = 153;
+  int SINGLE_FSTRING2 = 154;
+  int TRIPLE_FSTRING = 155;
+  int TRIPLE_FSTRING2 = 156;
+  int SINGLE_TSTRING = 157;
+  int SINGLE_TSTRING2 = 158;
+  int TRIPLE_TSTRING = 159;
+  int TRIPLE_TSTRING2 = 160;
+  int SINGLE_USTRING = 161;
+  int SINGLE_USTRING2 = 162;
+  int TRIPLE_USTRING = 163;
+  int TRIPLE_USTRING2 = 164;
 
   int DEFAULT = 0;
   int FORCE_NEWLINE1 = 1;
@@ -270,6 +271,7 @@ public interface PythonGrammar315Constants {
     "\"@\"",
     "\"match\"",
     "\"case\"",
+    "\"lazy\"",
     "<NAME>",
     "<LETTER>",
     "<DECNUMBER>",
@@ -280,7 +282,6 @@ public interface PythonGrammar315Constants {
     "<COMPLEX>",
     "<EXPONENT>",
     "<DIGIT>",
-    "<token of kind 112>",
     "<token of kind 113>",
     "<token of kind 114>",
     "<token of kind 115>",
@@ -312,6 +313,7 @@ public interface PythonGrammar315Constants {
     "<token of kind 141>",
     "<token of kind 142>",
     "<token of kind 143>",
+    "<token of kind 144>",
     "\"\\\'\"",
     "\"\\\"\"",
     "\"\\\'\\\'\\\'\"",
@@ -333,25 +335,25 @@ public interface PythonGrammar315Constants {
     "\"\\\'\\\'\\\'\"",
     "\"\\\"\\\"\\\"\"",
     "\"\\\\\\r\\n\"",
-    "<token of kind 165>",
+    "<token of kind 166>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 167>",
+    "<token of kind 168>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 169>",
+    "<token of kind 170>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 171>",
+    "<token of kind 172>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 173>",
+    "<token of kind 174>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 175>",
+    "<token of kind 176>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 177>",
+    "<token of kind 178>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 179>",
+    "<token of kind 180>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 181>",
+    "<token of kind 182>",
     "\"\\\\\\r\\n\"",
-    "<token of kind 183>",
+    "<token of kind 184>",
     "\"\"",
     "\"\"",
     "\"\"",
@@ -362,13 +364,13 @@ public interface PythonGrammar315Constants {
     "\"\"",
     "\"\"",
     "\"\"",
-    "<token of kind 194>",
     "<token of kind 195>",
+    "<token of kind 196>",
     "\"\\r\\n\"",
     "\"\\n\"",
     "\"\\r\"",
-    "<token of kind 199>",
     "<token of kind 200>",
+    "<token of kind 201>",
   };
 
 }

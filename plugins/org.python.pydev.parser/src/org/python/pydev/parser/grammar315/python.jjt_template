@@ -31,10 +31,25 @@ public final class PythonGrammar315 extends AbstractPythonGrammar implements IGr
 {
 
     private int insideAsync;
+    private boolean pendingLazyImport;
+    private int lazyImportForbiddenDepth;
 
     @Override
     public boolean getInsideAsync() {
         return insideAsync != 0;
+    }
+
+    @Override
+    public boolean consumeLazyImport() {
+        boolean isLazy = pendingLazyImport;
+        pendingLazyImport = false;
+        return isLazy;
+    }
+
+    private void checkLazyImportAllowed() throws ParseException {
+        if (lazyImportForbiddenDepth > 0) {
+            throw new ParseException("lazy import not allowed here", getToken(0));
+        }
     }
 
 $COMMOM_METHODS
@@ -252,6 +267,7 @@ TOKEN : /* KEYWORDS */
 |   < AT: "@" >
 |   < MATCH: "match" >
 |   < CASE: "case" >
+|   < LAZY: "lazy" >
 }
 
 
@@ -544,7 +560,12 @@ Expr eval_input(): {}
 void funcdef(): {}
 {
     $DEF_START [type_params()] parameters() [{grammarActions.addSpecialToken("->", STRATEGY_BEFORE_NEXT);}<MINUS_GREATER> test()#funcdef_return_annottation] $COLON_END_DEF
-        suite()
+        {lazyImportForbiddenDepth += 1;}
+        try{
+            suite()
+        }finally{
+            lazyImportForbiddenDepth -= 1;
+        }
 }
 
 
@@ -834,13 +855,15 @@ $SIMPLE_STMT
 
 
 //small_stmt: expr_stmt | del_stmt | pass_stmt | flow_stmt | import_stmt | global_stmt | nonlocal_stmt | assert_stmt | type_alias
+// Note: import_stmt must be tried before expr_stmt so soft-keyword 'lazy' is not consumed as a Name.
 void small_stmt() #void: {SimpleNode simpleNode;Token spStr;}
 {
-    expr_stmt()
+    LOOKAHEAD( (<LAZY>)? (<IMPORT> | <FROM>) )
+    import_stmt()
+|   expr_stmt()
 |   del_stmt()
 |   spStr = pass_stmt() {grammarActions.addToPeek(spStr, false); }
 |   flow_stmt()
-|   import_stmt()
 |   global_stmt()
 |   nonlocal_stmt()
 |   $CALL_ASSERT
@@ -951,7 +974,31 @@ void raise_stmt(): {}
 { $RAISE [test() [{grammarActions.addSpecialToken(" from ");} <FROM> test()]] }
 
 
-$IMPORT_STMT
+//import_stmt: ['lazy'] 'import' dotted_name (',' dotted_name)*
+//           | ['lazy'] 'from' dotted_name 'import' ('*' | NAME (',' NAME)*)
+// PEP 810: optional soft keyword lazy before import / from (grammar315 only).
+void import_stmt() #void: {Import imp; Object spStr;}
+{
+    try{
+        (
+            LOOKAHEAD(<LAZY> (<IMPORT> | <FROM>))
+            <LAZY> {
+                checkLazyImportAllowed();
+                pendingLazyImport = true;
+                // Keep as "lazy" (no trailing space); pretty-printer replaceRecorded adds the space.
+                grammarActions.addSpecialToken("lazy", STRATEGY_BEFORE_NEXT);
+            }
+        )?
+        (
+            spStr=<IMPORT> imp = Import() {if(imp!=null){imp.addSpecial(spStr,false);}}
+            |
+            {temporaryToken=grammarActions.createSpecialStr("from");}<FROM> {grammarActions.addSpecialToken(temporaryToken,STRATEGY_BEFORE_NEXT);} ImportFrom()
+        )
+    }catch(ParseException e){handleErrorInImport(e);}
+    finally{
+        pendingLazyImport = false;
+    }
+}
 
 
 Import Import(): {}
@@ -961,16 +1008,26 @@ Import Import(): {}
 
 //import_from: ('from' ('.'* dotted_name | '.'+)
 //              'import' ('*' | '(' import_as_names ')' | import_as_names))
-void ImportFrom(): { int level=0; int state=0;String fromName=null;String importName=null; }
+void ImportFrom(): { int level=0; int state=0;String fromName=null;String importName=null; boolean isLazy=pendingLazyImport; }
 {
     //we need to set the  $IMPORT in both otherwise the lookahead will not work as we want it to work
     //because it confuses the import with the dotted name
      (("." {level++;markLastImportLevelPos();} )* (fromName=dotted_name())? )  {if(fromName==null && level==0){throw new ParseException("Expecting to find '.' or name in import.");}}
+     {
+         if(isLazy && fromName != null && fromName.equals("__future__")){
+             throw new ParseException("lazy from __future__ import is not allowed", getToken(0));
+         }
+     }
      $IMPORT
 
     (
         //from xxx import *
-        <MULTIPLY> {grammarActions.addSpecialToken("*",STRATEGY_ADD_AFTER_PREV);}//from xx import *
+        <MULTIPLY> {
+            if(isLazy){
+                throw new ParseException("lazy from ... import * is not allowed", getToken(0));
+            }
+            grammarActions.addSpecialToken("*",STRATEGY_ADD_AFTER_PREV);
+        }//from xx import *
 
         //from xxx import a,b,c
         | (importName=import_as_name() {if(fromName != null && fromName.equals("__future__"))handleFutureImports(importName);}
@@ -1215,20 +1272,25 @@ void begin_for_else_stmt(): {}
 //           ['else' ':' suite] | 'try' ':' suite 'finally' ':' suite)
 void try_stmt() #void: {SimpleNode tryNode;int i=0;}
 {
-    begin_try_stmt() {tryNode = (SimpleNode)jjtree.peekNode();}  suite() (
-        (
-            (except_clause(tryNode) {i++;})+
+    {lazyImportForbiddenDepth += 1;}
+    try{
+        begin_try_stmt() {tryNode = (SimpleNode)jjtree.peekNode();}  suite() (
+            (
+                (except_clause(tryNode) {i++;})+
 
-            [begin_try_else_stmt() suite() {i++;} #tryelse_stmt(2) ]
+                [begin_try_else_stmt() suite() {i++;} #tryelse_stmt(2) ]
 
-            [begin_finally_stmt()  suite() {i++;} #tryfinally_outer_stmt(2)]
+                [begin_finally_stmt()  suite() {i++;} #tryfinally_outer_stmt(2)]
 
-            #try_stmt(i)
+                #try_stmt(i)
+            )
+
+            | begin_finally_stmt() suite()
+                #tryfinally_stmt(jjtree.nodeArity()+1)
         )
-
-        | begin_finally_stmt() suite()
-            #tryfinally_stmt(jjtree.nodeArity()+1)
-    )
+    }finally{
+        lazyImportForbiddenDepth -= 1;
+    }
 }
 
 //this is the 'try' ':'  it is needed because we need that scope closing for getting the specials.
@@ -1644,7 +1706,12 @@ void async_funcdef() #void : {}
 void classdef(): {Token spStr;Token spStr2;}
 {
     $START_CLASS [type_params()] [$LPAREN3   [arglist()] $RPAREN ] $COLON_END_DEF
-        suite()
+        {lazyImportForbiddenDepth += 1;}
+        try{
+            suite()
+        }finally{
+            lazyImportForbiddenDepth -= 1;
+        }
 }
 
 // arglist: argument (',' argument)*  [',']
@@ -1746,6 +1813,8 @@ Token Name() #Name:
          	t = <CASE>
          |
          	t = <TYPE>
+         |
+         	t = <LAZY>
         )
     }catch(ParseException e){
         t = handleErrorInName(e);

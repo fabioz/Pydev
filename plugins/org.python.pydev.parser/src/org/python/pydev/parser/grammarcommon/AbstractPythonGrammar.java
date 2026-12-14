@@ -112,4 +112,12 @@ public abstract class AbstractPythonGrammar extends AbstractGrammarErrorHandlers
         return false;
     }
 
+    /**
+     * Consumes whether the import currently being closed was marked as lazy (PEP 810).
+     * Default grammars never produce lazy imports.
+     */
+    public boolean consumeLazyImport() {
+        return false;
+    }
+
 }

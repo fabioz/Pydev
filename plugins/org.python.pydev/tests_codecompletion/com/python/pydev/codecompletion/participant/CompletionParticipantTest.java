@@ -140,7 +140,7 @@ public class CompletionParticipantTest extends AdditionalInfoTestsBase {
                 new String[] {});
 
         Import importTok = new Import(new aliasType[] { new aliasType(new NameTok("unittest", NameTok.ImportModule),
-                null) });
+                null) }, false);
         this.imports = new TokensList(new IToken[] { new SourceToken(importTok, "unittest", "", "", "", null, null) });
 
         requestCompl("import unittest\nunittest", new String[] {}); //none because the import for unittest is already there

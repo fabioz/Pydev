@@ -78,12 +78,21 @@ public class ImportHandle {
         private boolean foundFrom = false;
         private boolean foundImport = false;
 
+        /**
+         * True when the import used the PEP 810 soft keyword {@code lazy}.
+         */
+        private boolean isLazy = false;
+
         public boolean getFoundFrom() {
             return foundFrom;
         }
 
         public boolean getFoundImport() {
             return foundImport;
+        }
+
+        public boolean isLazy() {
+            return isLazy;
         }
 
         /**
@@ -156,6 +165,19 @@ public class ImportHandle {
             this.startedInMiddleOfLine = startedInMiddleOfLine;
 
             importFound = importFound.stripLeading();
+            if (importFound.length() == 0) {
+                throw new ImportNotRecognizedException("Could not recognize empty string as import");
+            }
+
+            // PEP 810: optional soft keyword 'lazy' before import / from
+            if (importFound.startsWith("lazy ") || importFound.startsWith("lazy\t")) {
+                String afterLazy = importFound.substring(4).stripLeading();
+                if (afterLazy.startsWith("import") || afterLazy.startsWith("from")) {
+                    this.isLazy = true;
+                    importFound = afterLazy;
+                }
+            }
+
             if (importFound.length() == 0) {
                 throw new ImportNotRecognizedException("Could not recognize empty string as import");
             }

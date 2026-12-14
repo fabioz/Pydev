@@ -192,4 +192,23 @@ public class ImportHandleTest extends TestCase {
         assertTrue(importHandle.contains(new ImportHandle.ImportHandleInfo("from AAA.aaa.bbb import BBB")));
     }
 
+    public void testLazyImportHandleInfo() throws Exception {
+        ImportHandle importHandle = new ImportHandle(null, "lazy import json", 0, 0);
+        List<ImportHandleInfo> importInfo = importHandle.getImportInfo();
+        assertEquals(1, importInfo.size());
+        assertTrue(importInfo.get(0).isLazy());
+        assertEquals(null, importInfo.get(0).getFromImportStr());
+        assertEquals("json", importInfo.get(0).getImportedStr().get(0));
+
+        importHandle = new ImportHandle(null, "lazy from pathlib import Path", 0, 0);
+        importInfo = importHandle.getImportInfo();
+        assertEquals(1, importInfo.size());
+        assertTrue(importInfo.get(0).isLazy());
+        assertEquals("pathlib", importInfo.get(0).getFromImportStr());
+        assertEquals("Path", importInfo.get(0).getImportedStr().get(0));
+
+        importHandle = new ImportHandle(null, "import json", 0, 0);
+        assertFalse(importHandle.getImportInfo().get(0).isLazy());
+    }
+
 }

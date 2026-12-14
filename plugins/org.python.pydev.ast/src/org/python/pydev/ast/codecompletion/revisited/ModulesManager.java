@@ -1163,7 +1163,7 @@ public abstract class ModulesManager implements IModulesManager {
                     System.arraycopy(body, 0, newBody, 1, body.length);
                     Import importNode = new Import(new aliasType[] { new aliasType(new NameTok(
                             "django.db.models.manager",
-                            NameTok.ImportModule), null) });
+                            NameTok.ImportModule), null) }, false);
                     newBody[0] = importNode;
                     module.body = newBody;
                 }

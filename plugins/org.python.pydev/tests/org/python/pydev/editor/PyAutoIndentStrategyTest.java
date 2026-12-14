@@ -2010,6 +2010,25 @@ public class PyAutoIndentStrategyTest extends TestCase {
         expected = " import ";
         assertEquals(expected, docCmd.text);
 
+        // PEP 810: lazy from ... should auto-write import the same as from ...
+        doc = "lazy from pathlib";
+        docCmd = new DocCmd(doc.length(), 0, " ");
+        strategy.customizeDocumentCommand(new Document(doc), docCmd);
+        expected = " import ";
+        assertEquals(expected, docCmd.text);
+
+        doc = "lazy from pathlib import";
+        docCmd = new DocCmd(doc.length(), 0, " ");
+        strategy.customizeDocumentCommand(new Document(doc), docCmd);
+        expected = " ";
+        assertEquals(expected, docCmd.text);
+
+        doc = "lazy from pathlib import Path";
+        docCmd = new DocCmd("lazy from".length(), 0, " ");
+        strategy.customizeDocumentCommand(new Document(doc), docCmd);
+        expected = " ";
+        assertEquals(expected, docCmd.text);
+
     }
 
     public void testStringAddition() {

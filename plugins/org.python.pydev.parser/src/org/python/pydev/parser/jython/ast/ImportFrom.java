@@ -8,11 +8,13 @@ public final class ImportFrom extends stmtType {
     public NameTokType module;
     public aliasType[] names;
     public int level;
+    public boolean is_lazy;
 
-    public ImportFrom(NameTokType module, aliasType[] names, int level) {
+    public ImportFrom(NameTokType module, aliasType[] names, int level, boolean is_lazy) {
         this.module = module;
         this.names = names;
         this.level = level;
+        this.is_lazy = is_lazy;
     }
 
     @Override
@@ -22,6 +24,7 @@ public final class ImportFrom extends stmtType {
         result = prime * result + ((module == null) ? 0 : module.hashCode());
         result = prime * result + Arrays.hashCode(names);
         result = prime * result + level;
+        result = prime * result + (is_lazy ? 17 : 137);
         return result;
     }
 
@@ -35,6 +38,7 @@ public final class ImportFrom extends stmtType {
         else if (!module.equals(other.module)) return false;
         if (!Arrays.equals(names, other.names)) return false;
         if(this.level != other.level) return false;
+        if(this.is_lazy != other.is_lazy) return false;
         return true;
     }
     @Override
@@ -54,7 +58,8 @@ public final class ImportFrom extends stmtType {
             new0 = this.names;
         }
         ImportFrom temp = new
-        ImportFrom(module!=null?(NameTokType)module.createCopy(copyComments):null, new0, level);
+        ImportFrom(module!=null?(NameTokType)module.createCopy(copyComments):null, new0, level,
+        is_lazy);
         temp.beginLine = this.beginLine;
         temp.beginColumn = this.beginColumn;
         if(this.specialsBefore != null && copyComments){
@@ -87,6 +92,9 @@ public final class ImportFrom extends stmtType {
         sb.append(", ");
         sb.append("level=");
         sb.append(dumpThis(this.level));
+        sb.append(", ");
+        sb.append("is_lazy=");
+        sb.append(dumpThis(this.is_lazy));
         sb.append("]");
         return sb.toString();
     }

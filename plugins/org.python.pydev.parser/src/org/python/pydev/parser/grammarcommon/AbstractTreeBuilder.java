@@ -274,7 +274,7 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
                 break;
 
             case JJTIMPORT:
-                ret = new Import(null);
+                ret = new Import(null, false);
                 break;
             case JJTDOT_OP:
                 ret = new Attribute(null, null, Attribute.Load);
@@ -561,6 +561,7 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
 
             case JJTIMPORT:
                 ((Import) n).names = makeAliases(arity);
+                ((Import) n).is_lazy = stack.getGrammar().consumeLazyImport();
                 return n;
 
             case JJTDOT_OP:
@@ -739,7 +740,9 @@ public abstract class AbstractTreeBuilder extends AbstractTreeBuilderHelpers {
             nT.beginColumn = lastLevelImportCol;
             nT.beginLine = lastLevelImportLine;
         }
-        return new ImportFrom(nT, aliastL.toArray(new aliasType[0]), 0);
+        ImportFrom importFrom = new ImportFrom(nT, aliastL.toArray(new aliasType[0]), 0, false);
+        importFrom.is_lazy = stack.getGrammar().consumeLazyImport();
+        return importFrom;
     }
 
     protected final ComprehensionCollection makeCompFor(int arity) throws Exception {

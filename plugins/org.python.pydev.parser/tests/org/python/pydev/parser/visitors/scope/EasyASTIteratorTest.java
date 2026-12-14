@@ -176,6 +176,25 @@ public class EasyASTIteratorTest extends TestCase {
         assertFalse(iterator.hasNext());
     }
 
+    public void testLazyImports() throws Exception {
+        EasyASTIteratorVisitor visitor = new EasyASTIteratorVisitor();
+        String str = "" +
+                "lazy import json\n" +
+                "lazy from pathlib import Path\n" +
+                "import os\n" +
+                "";
+
+        ParseOutput objects = PyParser.parseFull(new PyParser.ParserInfo(new Document(str),
+                IPythonNature.GRAMMAR_PYTHON_VERSION_3_15, null));
+        SimpleNode root = (SimpleNode) objects.ast;
+        root.accept(visitor);
+        Iterator<ASTEntry> iterator = visitor.getIterator();
+        check(iterator.next(), "lazy import json", 13, 1, 1);
+        check(iterator.next(), "lazy from pathlib import Path", 11, 2, 2);
+        check(iterator.next(), "import os", 8, 3, 3);
+        assertFalse(iterator.hasNext());
+    }
+
     public void testDecorator() throws Exception {
         EasyASTIteratorVisitor visitor = new EasyASTIteratorVisitor();
         String str = "" +

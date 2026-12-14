@@ -13,9 +13,12 @@ import org.python.pydev.parser.jython.ast.Call;
 import org.python.pydev.parser.jython.ast.Comprehension;
 import org.python.pydev.parser.jython.ast.DictComp;
 import org.python.pydev.parser.jython.ast.Expr;
+import org.python.pydev.parser.jython.ast.Import;
+import org.python.pydev.parser.jython.ast.ImportFrom;
 import org.python.pydev.parser.jython.ast.ListComp;
 import org.python.pydev.parser.jython.ast.Module;
 import org.python.pydev.parser.jython.ast.Name;
+import org.python.pydev.parser.jython.ast.NameTok;
 import org.python.pydev.parser.jython.ast.SetComp;
 import org.python.pydev.parser.jython.ast.Starred;
 import org.python.pydev.parser.jython.ast.Str;
@@ -349,6 +352,112 @@ public class PyParser315Test extends PyParserTestBase {
         assertNull(dictComp.value);
         assertEquals(1, dictComp.generators.length);
         assertEquals("d", ((Name) ((Comprehension) dictComp.generators[0]).target).id);
+    }
+
+    // --- PEP 810: lazy import syntax ---
+
+    public void testLazyImport() {
+        Module m = (Module) parseLegalDocStr("lazy import json\n");
+        assertTrue(m.body[0] instanceof Import);
+        Import imp = (Import) m.body[0];
+        assertTrue(imp.is_lazy);
+        assertEquals(1, imp.names.length);
+        assertEquals("json", ((NameTok) imp.names[0].name).id);
+    }
+
+    public void testLazyImportFrom() {
+        Module m = (Module) parseLegalDocStr("lazy from pathlib import Path\n");
+        assertTrue(m.body[0] instanceof ImportFrom);
+        ImportFrom imp = (ImportFrom) m.body[0];
+        assertTrue(imp.is_lazy);
+        assertEquals("pathlib", ((NameTok) imp.module).id);
+        assertEquals(1, imp.names.length);
+        assertEquals("Path", ((NameTok) imp.names[0].name).id);
+    }
+
+    public void testEagerImportIsNotLazy() {
+        Module m = (Module) parseLegalDocStr("import json\n");
+        Import imp = (Import) m.body[0];
+        assertFalse(imp.is_lazy);
+    }
+
+    public void testEagerImportFromIsNotLazy() {
+        Module m = (Module) parseLegalDocStr("from pathlib import Path\n");
+        ImportFrom imp = (ImportFrom) m.body[0];
+        assertFalse(imp.is_lazy);
+    }
+
+    public void testLazyAsIdentifier() {
+        parseLegalDocStr("lazy = 1\n");
+        parseLegalDocStr("print(lazy)\n");
+        parseLegalDocStr("def lazy():\n    pass\n");
+    }
+
+    public void testLazyImportInsideWith() {
+        Module m = (Module) parseLegalDocStr("""
+                with context:
+                    lazy import json
+                """);
+        SequencialASTIteratorVisitor visitor = SequencialASTIteratorVisitor.create(m, true);
+        List<ASTEntry> imports = visitor.getAsList(Import.class);
+        assertEquals(1, imports.size());
+        assertTrue(((Import) imports.get(0).node).is_lazy);
+    }
+
+    public void testLazyImportInsideIf() {
+        parseLegalDocStr("""
+                if True:
+                    lazy import json
+                """);
+    }
+
+    public void testLazyImportInsideFunctionIllegal() {
+        parseILegalDocStr("""
+                def foo():
+                    lazy import json
+                """);
+    }
+
+    public void testLazyImportInsideClassIllegal() {
+        parseILegalDocStr("""
+                class Bar:
+                    lazy import json
+                """);
+    }
+
+    public void testLazyImportInsideTryIllegal() {
+        parseILegalDocStr("""
+                try:
+                    lazy import json
+                except ImportError:
+                    pass
+                """);
+    }
+
+    public void testLazyImportInsideExceptIllegal() {
+        parseILegalDocStr("""
+                try:
+                    pass
+                except ImportError:
+                    lazy import json
+                """);
+    }
+
+    public void testLazyImportInsideFinallyIllegal() {
+        parseILegalDocStr("""
+                try:
+                    pass
+                finally:
+                    lazy import json
+                """);
+    }
+
+    public void testLazyFromStarImportIllegal() {
+        parseILegalDocStr("lazy from json import *\n");
+    }
+
+    public void testLazyFromFutureImportIllegal() {
+        parseILegalDocStr("lazy from __future__ import annotations\n");
     }
 
     private static TryExcept getTryExcept(SimpleNode ast) {

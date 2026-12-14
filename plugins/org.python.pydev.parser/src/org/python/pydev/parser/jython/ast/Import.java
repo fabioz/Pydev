@@ -6,9 +6,11 @@ import java.util.Arrays;
 
 public final class Import extends stmtType {
     public aliasType[] names;
+    public boolean is_lazy;
 
-    public Import(aliasType[] names) {
+    public Import(aliasType[] names, boolean is_lazy) {
         this.names = names;
+        this.is_lazy = is_lazy;
     }
 
     @Override
@@ -16,6 +18,7 @@ public final class Import extends stmtType {
         final int prime = 31;
         int result = 1;
         result = prime * result + Arrays.hashCode(names);
+        result = prime * result + (is_lazy ? 17 : 137);
         return result;
     }
 
@@ -26,6 +29,7 @@ public final class Import extends stmtType {
         if (getClass() != obj.getClass()) return false;
         Import other = (Import) obj;
         if (!Arrays.equals(names, other.names)) return false;
+        if(this.is_lazy != other.is_lazy) return false;
         return true;
     }
     @Override
@@ -44,7 +48,7 @@ public final class Import extends stmtType {
         }else{
             new0 = this.names;
         }
-        Import temp = new Import(new0);
+        Import temp = new Import(new0, is_lazy);
         temp.beginLine = this.beginLine;
         temp.beginColumn = this.beginColumn;
         if(this.specialsBefore != null && copyComments){
@@ -71,6 +75,9 @@ public final class Import extends stmtType {
         StringBuffer sb = new StringBuffer("Import[");
         sb.append("names=");
         sb.append(dumpThis(this.names));
+        sb.append(", ");
+        sb.append("is_lazy=");
+        sb.append(dumpThis(this.is_lazy));
         sb.append("]");
         return sb.toString();
     }

@@ -78,6 +78,23 @@ public class PyImportsIterator implements Iterator<ImportHandle> {
     }
 
     /**
+     * @return true if the (optionally left-trimmed) line starts an import statement,
+     * including PEP 810 {@code lazy import} / {@code lazy from}.
+     */
+    static boolean isImportStatementStart(String str) {
+        if (str.startsWith("import ") || str.startsWith("from ") || str.trim().equals("import")) {
+            return true;
+        }
+        // PEP 810 soft keyword
+        if (str.startsWith("lazy ") || str.startsWith("lazy\t")) {
+            String after = StringUtils.leftTrim(str.substring(4));
+            return after.startsWith("import ") || after.startsWith("from ") || after.trim().equals("import")
+                    || after.startsWith("from");
+        }
+        return false;
+    }
+
+    /**
      * Pre-calculates the next return value and whether there is a next value to be returned.
      */
     private void calcNext() {
@@ -92,13 +109,10 @@ public class PyImportsIterator implements Iterator<ImportHandle> {
         while (docIterator.hasNext()) {
             String str = docIterator.next();
 
-            boolean match;
-            if (addOnlyGlobalImports) {
-                match = str.startsWith("import ") || str.startsWith("from ") || str.trim().equals("import");
-            } else {
+            if (!addOnlyGlobalImports) {
                 str = StringUtils.leftTrim(str);
-                match = str.startsWith("import ") || str.startsWith("from ") || str.trim().equals("import");
             }
+            boolean match = isImportStatementStart(str);
 
             if (match) {
                 startFoundLine = docIterator.getLastReturnedLine();

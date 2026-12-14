@@ -922,7 +922,7 @@ public class GenCythonAstImpl {
                     Import imp = (Import) module;
                     NameTok moduleName = (NameTok) imp.names[0].name;
                     moduleName.ctx = NameTok.ImportModule;
-                    ImportFrom importFrom = new ImportFrom(moduleName, null, 0);
+                    ImportFrom importFrom = new ImportFrom(moduleName, null, 0, false);
                     setLine(importFrom, asObject);
 
                     JsonValue items = asObject.get("items");
@@ -1043,7 +1043,7 @@ public class GenCythonAstImpl {
                 }
                 NameTokType name = createNameTok(jsonValue.asObject(), NameTok.ImportName);
                 alias.add(new aliasType(name, foundNameList));
-                Import imp = new Import(alias.toArray(new aliasType[0]));
+                Import imp = new Import(alias.toArray(new aliasType[0]), false);
 
                 return imp;
             }

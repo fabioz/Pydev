@@ -119,4 +119,30 @@ public class OccurrencesAnalyzerPy315Test extends AnalysisTestsBase {
                 """);
         checkNoError();
     }
+
+    // --- PEP 810: lazy import syntax (bindings treated like normal imports) ---
+
+    public void testLazyImportBindsName() {
+        doc = new Document("""
+                lazy import sys
+                print(sys)
+                """);
+        checkNoError();
+    }
+
+    public void testLazyImportFromBindsName() {
+        doc = new Document("""
+                lazy from sys import path
+                print(path)
+                """);
+        checkNoError();
+    }
+
+    public void testLazyImportAsBindsAlias() {
+        doc = new Document("""
+                lazy import sys as system
+                print(system)
+                """);
+        checkNoError();
+    }
 }

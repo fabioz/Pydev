@@ -1444,6 +1444,9 @@ public final class PrettyPrinterVisitorV2 extends PrettyPrinterUtilsV2 {
     public Object visitImport(Import node) throws Exception {
         int id = this.doc.pushRecordChanges();
         beforeNode(node);
+        if (node.is_lazy) {
+            this.doc.addRequire("lazy ", node);
+        }
         this.doc.addRequire("import ", node);
 
         for (int i = 0; i < node.names.length; i++) {
@@ -1456,7 +1459,7 @@ public final class PrettyPrinterVisitorV2 extends PrettyPrinterUtilsV2 {
 
         afterNode(node);
 
-        this.doc.replaceRecorded(this.doc.popRecordChanges(id), "import", "import ");
+        this.doc.replaceRecorded(this.doc.popRecordChanges(id), "lazy", "lazy ", "import", "import ");
         return null;
     }
 
@@ -1489,6 +1492,9 @@ public final class PrettyPrinterVisitorV2 extends PrettyPrinterUtilsV2 {
         SimpleNode bindFromTo = emptyModule ? node.module : node;
 
         beforeNode(node);
+        if (node.is_lazy) {
+            this.doc.addRequire("lazy ", bindFromTo);
+        }
         LinePartRequireMark mark = this.doc.addRequire("from ", bindFromTo);
 
         if (node.level > 0) {
@@ -1520,7 +1526,7 @@ public final class PrettyPrinterVisitorV2 extends PrettyPrinterUtilsV2 {
         afterNode(node);
 
         java.util.List<ILinePart> recordChanges = this.doc.popRecordChanges(id);
-        this.doc.replaceRecorded(recordChanges, "import", " import ", "from", "from ");
+        this.doc.replaceRecorded(recordChanges, "lazy", "lazy ", "import", " import ", "from", "from ");
 
         return null;
     }

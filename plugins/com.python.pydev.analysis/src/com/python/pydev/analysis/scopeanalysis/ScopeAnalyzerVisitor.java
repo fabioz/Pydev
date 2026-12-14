@@ -120,7 +120,7 @@ public class ScopeAnalyzerVisitor extends ScopeAnalyzerVisitorWithoutImports {
                 names[0].beginLine = tokModName.beginLine;
                 names[0].beginColumn = tokModName.beginColumn;
 
-                Import importTok = new Import(names);
+                Import importTok = new Import(names, false);
                 importTok.beginLine = tokModName.beginLine;
                 importTok.beginColumn = tokModName.beginColumn;
 

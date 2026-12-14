@@ -112,6 +112,8 @@ public class MatchImportsVisitor extends VisitorBase {
 
             stmtType importFrom = (stmtType) this.node;
             stmtType copied = (stmtType) importFrom.createCopy(false);
+            // Preserve PEP 810 lazy-import flag when rewriting the statement.
+            final boolean isLazyImport = getIsLazy(importFrom);
 
             //Make things from back to forward to keep indexes valid.
             ArrayList<Integer> sorted = new ArrayList<Integer>(indexes);
@@ -154,7 +156,7 @@ public class MatchImportsVisitor extends VisitorBase {
                 }
 
                 if (forceImport) {
-                    forcedImports.add(new Import(new aliasType[] { alias }));
+                    forcedImports.add(new Import(new aliasType[] { alias }, isLazyImport));
                 } else {
                     names.add(alias);
                 }
@@ -165,11 +167,11 @@ public class MatchImportsVisitor extends VisitorBase {
             }
             if (names.size() > 0) {
                 if (inputName.indexOf(".") == -1) {
-                    body.add(new Import(names.toArray(new aliasType[names.size()])));
+                    body.add(new Import(names.toArray(new aliasType[names.size()]), isLazyImport));
                 } else {
                     String[] headAndTail = FullRepIterable.headAndTail(inputName);
                     NameTokType nameTok = new NameTok(headAndTail[0], NameTok.ImportModule);
-                    body.add(new ImportFrom(nameTok, names.toArray(new aliasType[names.size()]), 0));
+                    body.add(new ImportFrom(nameTok, names.toArray(new aliasType[names.size()]), 0, isLazyImport));
                 }
             }
             if (getNames(copied).length > 0) {
@@ -217,6 +219,16 @@ public class MatchImportsVisitor extends VisitorBase {
                 return ((NameTok) importFrom.module).id + "." + name.id;
             }
             return name.id;
+        }
+
+        private boolean getIsLazy(stmtType imp) {
+            if (imp instanceof Import) {
+                return ((Import) imp).is_lazy;
+            }
+            if (imp instanceof ImportFrom) {
+                return ((ImportFrom) imp).is_lazy;
+            }
+            return false;
         }
 
         private void setNames(SimpleNode copied, aliasType[] arr) {
