@@ -42,7 +42,7 @@ activate py311_64
 pip install cython==3.3.2
 pip install "django>=1.9"
 pip install -U "setuptools>=0.9"
-pip install -U "pip>=1.4" "wheel>=0.21" twine
+pip install -U "wheel>=0.21" twine
 deactivate
 
 conda create -y -f -n py312_64 python=3.12 -c conda-forge
@@ -50,7 +50,7 @@ activate py312_64
 pip install cython==3.3.2
 pip install "django>=1.9"
 pip install -U "setuptools>=0.9"
-pip install -U "pip>=1.4" "wheel>=0.21" twine
+pip install -U "wheel>=0.21" twine
 deactivate
 
 conda create -y -f -n py313_64 python=3.13 -c conda-forge
@@ -58,7 +58,7 @@ activate py313_64
 pip install cython==3.3.2
 pip install "django>=1.9"
 pip install -U "setuptools>=0.9"
-pip install -U "pip>=1.4" "wheel>=0.21" twine
+pip install -U "wheel>=0.21" twine
 deactivate
 
 conda create -y -f -n py314_64 python=3.14 -c conda-forge
@@ -66,7 +66,7 @@ activate py314_64
 pip install cython==3.3.2
 pip install "django>=1.9"
 pip install -U "setuptools>=0.9"
-pip install -U "pip>=1.4" "wheel>=0.21" twine
+pip install -U "wheel>=0.21" twine
 deactivate
 
 conda create -y -f -n py315_64 python=3.15 -c conda-forge
@@ -74,7 +74,7 @@ activate py315_64
 pip install cython==3.3.2
 pip install "django>=1.9"
 pip install -U "setuptools>=0.9"
-pip install -U "pip>=1.4" "wheel>=0.21" twine
+pip install -U "wheel>=0.21" twine
 deactivate
 
 ### UPDATE CYTHON
