@@ -5,13 +5,13 @@ PyDev 14.0.0 Release Highlights
 
 ## Updates & Improvements
 
-- Python 3.15 selectable as a project grammar version
-- Python 3.15: unpacking in comprehensions (`*` / `**`) supported (PEP 798)
-- Python 3.15: `lazy import` / `lazy from` supported (PEP 810)
-- Added support for Python 3.14
-- Python 3.14 grammar accepts unparenthesized multi-exception `except` / `except*` clauses (PEP 758)
-- Code analysis warns on `return` / `break` / `continue` that leave a `finally` block (PEP 765 / CPython 3.14 `SyntaxWarning`), for any project grammar version.
-- Python 3.14: template strings (t-strings / PEP 750) supported in the grammar and code analysis
+- Support for Python 3.14:
+	- Unparenthesized multi-exception `except` / `except*` clauses (PEP 758)
+	- Code analysis on `return` / `break` / `continue` that leave a `finally` block (PEP 765)
+	- template strings (t-strings / PEP 750)
+- Support for Python 3.15:
+	- Unpacking in comprehensions (`*` / `**`) supported (PEP 798)
+	- `lazy import` / `lazy from` supported (PEP 810)
 
 ## Bug Fixes
 
