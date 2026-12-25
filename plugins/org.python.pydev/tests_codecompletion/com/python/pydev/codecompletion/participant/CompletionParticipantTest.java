@@ -143,8 +143,17 @@ public class CompletionParticipantTest extends AdditionalInfoTestsBase {
                 null) }, false);
         this.imports = new TokensList(new IToken[] { new SourceToken(importTok, "unittest", "", "", "", null, null) });
 
-        requestCompl("import unittest\nunittest", new String[] {}); //none because the import for unittest is already there
-        requestCompl("import unittest\nunittes", new String[] {}); //the local import for unittest (won't actually show anything because we're only exercising the participant test)
+        // The unittest import proposals should be filtered because unittest is
+        // already imported. Other prefix matches from the live interpreter path
+        // (for example pylint.testutils.unittest_linter) may still appear.
+        ICompletionProposalHandle[] afterImport = requestCompl("import unittest\nunittest", -1,
+                new String[] {});
+        assertNotContains("unittest", afterImport);
+        assertNotContains("unittest - testlib", afterImport);
+
+        afterImport = requestCompl("import unittest\nunittes", -1, new String[] {});
+        assertNotContains("unittest", afterImport);
+        assertNotContains("unittest - testlib", afterImport);
         this.imports = null;
     }
 

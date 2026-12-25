@@ -73,20 +73,14 @@
       JUnit view.
 
    Less common things:
-     - Sign the plugins:
-       1) Create a keystore if you don't already have one:
-         a) "keytool -genkey -keystore pydev.keystore -alias pydev" and follow
-            the prompts. (keytool should be on your PATH or here: $JAVA_HOME/bin)
-         b) "keytool -selfcert -keystore pydev.keystore -alias pydev -validity 3650"
-            and again follow the prompts (-validity 3650 makes a 10 year certificate)
-         c) "keytool -exportcert -keystore pydev.keystore -alias pydev -file pydev_certificate.cer"
-            to have a certificate that can be published
+     - Sign the plugins (Windows only, with the key in Google Cloud KMS):
+       1) Install the Google Cloud KMS CNG provider and configure the Google credentials
+          (application default credentials or GOOGLE_APPLICATION_CREDENTIALS).
+          "python" must be on the PATH.
        2) Set the following environment variables:
-          SIGN_KEYSTORE=<path to>/pydev.keystore
-          SIGN_ALIAS=pydev
-          SIGN_STOREPASS=<store password entered above>
-          SIGN_KEYPASS=<key password entered above>
-       3) Run the build
+          WIN_KMS_KEY_CONTAINER=projects/<...>/cryptoKeyVersions/<version>
+          WIN_CERTIFICATE_FILE=<path to the public certificate (.cer/.crt)>
+       3) Run "mvn install -Dsign-release=true"
 
      - Update all poms/manifests/feature with a new version number
        When -SNAPSHOT is used, in the manifests it is replaced with
@@ -284,12 +278,7 @@
   </build>
   <profiles>
     <profile>
-      <!-- References to signing with hardware-based token -->
-      <!-- https://docs.digicert.com/en/software-trust-manager/ci-cd-integrations/script-integrations/maven-integration-with-pkcs11.html -->
-      <!-- https://stackoverflow.com/questions/44003975/ev-code-signing-extremely-slow/54928402#54928402 -->
-      <!-- https://stackoverflow.com/questions/43594938/maven-jnlp-creation-with-ev-code-signing -->
-      <!-- https://knowledge.digicert.com/tutorials/sign-java-jar-files-with-a-hardware-token-based-code-signing-certificate-in-windows.html -->
-      <!-- https://support.globalsign.com/code-signing/ev-code-signing-java-token-based -->
+      <!-- Signs with a key in Google Cloud KMS: jarsigner -> Windows-MY keystore -> Google Cloud KMS Provider -->
       <id>sign-jars</id>
       <activation>
 	      <property>
@@ -301,19 +290,45 @@
       <build>
         <plugins>
           <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.0</version>
+            <!-- Only needs to run once (in the parent, which is built before the modules). -->
+            <inherited>false</inherited>
+            <executions>
+              <execution>
+                <id>setup-kms-cert</id>
+                <phase>validate</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>python</executable>
+                  <arguments>
+                    <argument>${project.basedir}/rootproject/setup_kms_cert.py</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-jarsigner-plugin</artifactId>
             <version>3.0.0</version>
             <configuration>
-              <keystore>${env.SIGN_KEYSTORE}</keystore>
-              <storetype>${env.SIGN_STORETYPE}</storetype>
-              <tsa>${env.SIGN_TSA}</tsa>
-              <providerClass>${env.SIGN_PROVIDER_CLASS}</providerClass>
-              <providerArg>${env.SIGN_PROVIDER_ARG}</providerArg>
-              <storepass>${env.SIGN_STOREPASS}</storepass>
-              <keypass>${env.SIGN_KEYPASS}</keypass>
-              <alias>${env.SIGN_ALIAS}</alias>
+              <keystore>NONE</keystore>
+              <storetype>Windows-MY</storetype>
+              <!-- Must match the ALIAS in rootproject/setup_kms_cert.py -->
+              <alias>pydev-kms-signing</alias>
+              <tsa>http://timestamp.digicert.com</tsa>
               <verbose>true</verbose>
+              <!-- The KMS key only signs SHA-256 digests (jarsigner would use SHA-384 by default for RSA 4096). -->
+              <arguments>
+                <argument>-sigalg</argument>
+                <argument>SHA256withRSA</argument>
+                <argument>-digestalg</argument>
+                <argument>SHA-256</argument>
+              </arguments>
             </configuration>
             <executions>
               <execution>

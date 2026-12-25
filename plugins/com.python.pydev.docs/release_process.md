@@ -25,10 +25,13 @@ mu acp "PyDev release 14.0.0"
 
 ## Do build:
 
-Plugin token for signing
+Signing uses a key in Google Cloud KMS. Requirements:
 
-Check that `SIGN_STOREPASS` is correct.
-Check that `SIGN_KEYPASS` is correct.
+- Google Cloud KMS CNG provider installed.
+- Google credentials configured (application default credentials or `GOOGLE_APPLICATION_CREDENTIALS`).
+- `python` on the `PATH`.
+- `WIN_KMS_KEY_CONTAINER`: full `cryptoKeyVersions/...` resource name.
+- `WIN_CERTIFICATE_FILE`: public certificate (`.cer`/`.crt`), signing certificate first, followed by the chain.
 
 python -m dev build_pydev_in_build_dir pydevd_binaries=true
 

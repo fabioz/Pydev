@@ -165,9 +165,10 @@ else:
 
 def build_pydev_in_build_dir(pydevd_binaries='true'):
     pydevd_binaries = 0 if str(pydevd_binaries).lower() in ('0', 'false', 'f') else 1
-    if 'SIGN_KEYSTORE' not in os.environ:
-        if sys.platform == 'win32':
-            write_and_exit('SIGN_KEYSTORE not defined in the os.environ.')
+    if sys.platform == 'win32':
+        for env_var in ('WIN_KMS_KEY_CONTAINER', 'WIN_CERTIFICATE_FILE'):
+            if not os.environ.get(env_var):
+                write_and_exit(f'{env_var} not defined in the os.environ.')
 
 
     build_binaries_instructions = ''

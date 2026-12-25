@@ -409,11 +409,20 @@ public class AdditionalInterpreterInfoTest extends AdditionalInfoTestsBase {
         Collection<IInfo> tokensStartingWith;
         tokensStartingWith = additionalSystemInfo.getTokensStartingWith("zip_longest",
                 AbstractAdditionalTokensInfo.TOP_LEVEL);
+        // Other modules on PYTHONPATH (for example vendored stubs such as
+        // mypy.typeshed.stdlib.itertools) may also define zip_longest. Count
+        // only the builtin itertools module, which is indexed after sync.
+        int itertoolsCount = 0;
+        for (IInfo token : tokensStartingWith) {
+            if ("itertools".equals(token.getDeclaringModuleName())) {
+                itertoolsCount++;
+            }
+        }
         if (expect) {
-            assertEquals(1, tokensStartingWith.size());
+            assertEquals(1, itertoolsCount);
 
         } else {
-            assertEquals(0, tokensStartingWith.size());
+            assertEquals(0, itertoolsCount);
 
         }
     }
