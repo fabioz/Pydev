@@ -5,15 +5,10 @@ PyDev 14.0.0 Release Highlights
 
 ## Updates & Improvements
 
-- Support for Python 3.14:
-	- Unparenthesized multi-exception `except` / `except*` clauses (PEP 758)
-	- Code analysis on `return` / `break` / `continue` that leave a `finally` block (PEP 765)
-	- template strings (t-strings / PEP 750)
-- Support for Python 3.15:
-	- Unpacking in comprehensions (`*` / `**`) supported (PEP 798)
-	- `lazy import` / `lazy from` supported (PEP 810)
 
 ## Bug Fixes
+
+- Fixed PyDev - Code analysis on a project or folder throws exception. #PyDev-1292
 
 
 About PyDev

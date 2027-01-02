@@ -40,6 +40,7 @@ import com.python.pydev.analysis.external.IExternalCodeAnalysisVisitor;
 import com.python.pydev.analysis.flake8.Flake8VisitorFactory;
 import com.python.pydev.analysis.mypy.MypyVisitorFactory;
 import com.python.pydev.analysis.pylint.PyLintVisitorFactory;
+import com.python.pydev.analysis.pyright.PyrightVisitorFactory;
 import com.python.pydev.analysis.ruff.RuffVisitorFactory;
 
 /**
@@ -100,10 +101,12 @@ public class ForceCodeAnalysisOnTree extends PyResourceAction implements IObject
             IExternalCodeAnalysisVisitor mypyVisitor = MypyVisitorFactory.create(next, null, null, monitor);
             IExternalCodeAnalysisVisitor flake8Visitor = Flake8VisitorFactory.create(next, null, null, monitor);
             IExternalCodeAnalysisVisitor ruffVisitor = RuffVisitorFactory.create(next, null, null, monitor);
+            IExternalCodeAnalysisVisitor pyrightVisitor = PyrightVisitorFactory.create(next, null, null, monitor);
             externalVisitors.add(pyLintVisitor);
             externalVisitors.add(mypyVisitor);
             externalVisitors.add(flake8Visitor);
             externalVisitors.add(ruffVisitor);
+            externalVisitors.add(pyrightVisitor);
         } else if (next instanceof IFile) {
             if (PythonPathHelper.isValidSourceFile((IFile) next)) {
                 filesToVisit.add((IFile) next);
